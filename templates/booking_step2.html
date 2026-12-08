@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Booking: step 2{% endblock %}
+{% block content %}
+
+<h2 class="page-title">Passenger details</h2>
+<div class="steps">
+  <span class="step done">1. Class and passengers</span>
+  <span class="step current">2. Passenger details</span>
+  <span class="step">3. Services and price</span>
+</div>
+
+<div class="card flight-summary">
+  <img class="mini-logo" src="{{ logo_url(fl.airline) }}" alt="">
+  <div>
+    <b>{{ fl.flight_number }} · {{ fl.origin }} → {{ fl.destination }}</b>
+    <div class="muted">{{ fl.dep_date_fmt }}, {{ fl.dep_time }} · Class: {{ draft.class_name|class_label }}
+      · Passengers: {{ draft.count }}</div>
+  </div>
+</div>
+
+<form method="post">
+  {% for i in range(draft.count) %}
+  {% set p = passengers[i] if passengers|length > i else None %}
+  <div class="card passenger">
+    <h3>Passenger {{ i + 1 }}</h3>
+    <div class="form-grid">
+      <label>Full name
+        <input name="name_{{ i }}" value="{{ p.name if p else '' }}" placeholder="As in the passport" required>
+      </label>
+      <label>Date of birth
+        <input type="date" name="birth_{{ i }}" value="{{ p.birth if p else '' }}" max="{{ fl.dep_date }}" required>
+      </label>
+      <label>Seat
+        <select name="seat_{{ i }}" required>
+          {% for s in seats %}
+          <option value="{{ s }}" {{ 'selected' if (p and p.seat == s) or (not p and loop.index0 == i) else '' }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="actions">
+    <button type="submit" class="btn">Next: services and price</button>
+    <a class="btn btn-light" href="{{ url_for('book_step1', flight_id=fl.id) }}">Back</a>
+  </div>
+</form>
+
+{% endblock %}

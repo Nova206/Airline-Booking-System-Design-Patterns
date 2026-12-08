@@ -1,0 +1,5 @@
+venv/
+__pycache__/
+*.pyc
+database/airport.db
+.DS_Store

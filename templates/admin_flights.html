@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Admin: flights{% endblock %}
+{% block content %}
+
+<h2 class="page-title">Flight management</h2>
+
+<form method="get" class="card filters">
+  <div class="filter-grid">
+    <label>Date
+      <input type="date" name="date" value="{{ date }}" min="{{ options.min_date }}" max="{{ options.max_date }}">
+    </label>
+    <button type="submit" class="btn">Show</button>
+    <a class="btn btn-light" href="{{ url_for('admin_add_flight') }}">+ New flight</a>
+  </div>
+</form>
+
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>Flight</th><th>Route</th><th>Departure</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for fl in flights %}
+      <tr>
+        <td><img class="mini-logo" src="{{ logo_url(fl.airline) }}" alt=""> <b>{{ fl.flight_number }}</b><br><span class="muted">{{ fl.airline }}</span></td>
+        <td>{{ fl.origin }} → {{ fl.destination }}</td>
+        <td>{{ fl.dep_date_fmt }}<br><b>{{ fl.dep_time }}</b></td>
+        <td>
+          <span class="status status-{{ fl.status }}">{{ fl.status|status_label }}</span>
+          {% if fl.status == 'delayed' %}<div class="muted">+{{ fl.delay_minutes }} min</div>{% endif %}
+        </td>
+        <td>
+            {% if fl.actions %}
+            <form method="post" action="{{ url_for('admin_flight_status', flight_id=fl.id) }}" class="inline">
+              <input type="hidden" name="date" value="{{ date }}">
+              {% if 'delay' in fl.actions %}
+                <input class="mini" type="number" name="minutes" value="30" min="5" step="5">
+                <button name="action" value="delay" class="btn btn-small">Delay</button>
+              {% endif %}
+              {% if 'depart' in fl.actions %}<button name="action" value="depart" class="btn btn-small btn-light">Departed</button>{% endif %}
+              {% if 'cancel' in fl.actions %}<button name="action" value="cancel" class="btn btn-small btn-light">Cancel</button>{% endif %}
+              {% if 'restore' in fl.actions %}<button name="action" value="restore" class="btn btn-small btn-light">Reset</button>{% endif %}
+            </form>
+            {% else %}
+            <span class="muted">Final status</span>
+            {% endif %}
+          </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5">No flights on this date.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}New flight{% endblock %}
+{% block content %}
+
+<h2 class="page-title">Create a flight</h2>
+
+<datalist id="cities">{% for c in options.destinations %}<option value="{{ c }}">{% endfor %}</datalist>
+<datalist id="airlines">{% for a in options.airlines %}<option value="{{ a }}">{% endfor %}</datalist>
+
+<form method="post" class="card">
+  <div class="form-grid">
+    <label>Flight number *<input name="flight_number" placeholder="KC999" required></label>
+    <label>Airline *<input name="airline" list="airlines" required></label>
+    <label>From<input name="origin" list="cities" value="Almaty"></label>
+    <label>To *<input name="destination" list="cities" required></label>
+    <label>Arrival airport (code)<input name="dest_airport" placeholder="PEK"></label>
+    <label>Departure date *<input type="date" name="date" required></label>
+    <label>Departure time *<input type="time" name="dep_time" required></label>
+    <label>Arrival time *<input type="time" name="arr_time" required></label>
+    <label>Arrives after days (0, 1, 2)<input type="number" name="offset" value="0" min="0" max="3"></label>
+    <label>Duration<input name="duration" placeholder="4h 40m"></label>
+    <label>Stops<input type="number" name="stops" value="0" min="0" max="2"></label>
+    <label>Layover city<input name="layover_city"></label>
+    <label>Layover duration<input name="layover_duration" placeholder="2h 30m"></label>
+    <label>Baggage<input name="baggage" placeholder="23 kg"></label>
+    <label>Hand luggage<input name="hand_luggage" placeholder="8 kg"></label>
+    <label>Total seats<input type="number" name="seats" value="150" min="90"></label>
+    <label>Economy price, ₸<input type="number" name="price_economy" min="1"></label>
+    <label>Comfort price, ₸<input type="number" name="price_comfort" min="1"></label>
+    <label>Business price, ₸<input type="number" name="price_business" min="1"></label>
+    <label>First price, ₸<input type="number" name="price_first" min="1"></label>
+  </div>
+  <label class="check"><input type="checkbox" name="international" value="1"> International flight</label>
+  <p class="muted">Fields with * are required. Set a price for at least one class. Use at least 90 seats so every class has seats.</p>
+  <button type="submit" class="btn">Create flight</button>
+</form>
+
+{% endblock %}

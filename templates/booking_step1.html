@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Booking: step 1{% endblock %}
+{% block content %}
+
+<h2 class="page-title">Book a flight</h2>
+<div class="steps">
+  <span class="step current">1. Class and passengers</span>
+  <span class="step">2. Passenger details</span>
+  <span class="step">3. Services and price</span>
+</div>
+
+<div class="card flight-summary">
+  <img class="mini-logo" src="{{ logo_url(fl.airline) }}" alt="">
+  <div>
+    <b>{{ fl.flight_number }} · {{ fl.airline }}</b><br>
+    {{ fl.origin }} → {{ fl.destination }}{% if fl.dest_airport %} ({{ fl.dest_airport }}){% endif %}
+    · {{ fl.dep_date_fmt }}, {{ fl.dep_time }}
+    <div class="muted">{{ fl.duration }} · {% if fl.stops == 0 %}Direct{% else %}Stop: {{ fl.layover_city }}{% endif %}
+      · {{ 'International' if fl.is_international else 'Domestic' }}</div>
+  </div>
+</div>
+
+<form method="post" class="card">
+  <h3>Choose a class</h3>
+  <div class="class-options">
+    {% for c in fl.classes %}
+    {% set left = free[c.name] %}
+    <label class="class-option {{ 'disabled' if left == 0 else '' }}">
+      <input type="radio" name="class_name" value="{{ c.name }}"
+             {{ 'checked' if draft and draft.class_name == c.name else '' }}
+             {{ 'disabled' if left == 0 else '' }} required>
+      <span class="co-title">{{ c.name|class_label }}</span>
+      <span class="co-price">{{ c.price|money }}</span>
+      <span class="muted">{{ perks[c.name] }}</span>
+      <span class="muted">{{ left }} seats left</span>
+    </label>
+    {% endfor %}
+  </div>
+
+  <label class="field">Number of passengers
+    <select name="count">
+      {% for n in range(1, 10) %}
+      <option value="{{ n }}" {{ 'selected' if draft and draft.count == n else '' }}>{{ n }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <p class="muted">Discounts are applied automatically to the total cost: children under 12 get 20% on international flights,
+    children under 18 get 40% on domestic flights.</p>
+
+  <div class="actions">
+    <button type="submit" class="btn">Next: passenger details</button>
+    <a class="btn btn-light" href="{{ url_for('flights') }}">Back to flights</a>
+  </div>
+</form>
+
+{% endblock %}

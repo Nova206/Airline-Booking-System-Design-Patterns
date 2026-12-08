@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+
+{% set titles = {'delay': 'Flight delayed', 'cancel': 'Flight cancelled', 'depart': 'Flight departed',
+                 'restore': 'Back on schedule', 'booking': 'Booking', 'payment': 'Payment received',
+                 'refund': 'Refund'} %}
+
+<div class="page-head">
+  <h2 class="page-title">Notifications</h2>
+  {% if unread_count %}
+  <form method="post" action="{{ url_for('notifications_read_all') }}" class="inline">
+    <button class="btn btn-light">Mark all as read ({{ unread_count }})</button>
+  </form>
+  {% endif %}
+</div>
+
+{% for n in notes %}
+<div class="card notif n-{{ n.kind }} {{ '' if n.is_read else 'unread' }}">
+  <div class="notif-body">
+    <div class="notif-title">
+      {{ titles.get(n.kind, 'Notification') }}
+      {% if not n.is_read %}<span class="new-badge">NEW</span>{% endif %}
+    </div>
+    <p>{{ n.text }}</p>
+    <div class="muted">{{ n.time }}</div>
+  </div>
+  {% if not n.is_read %}
+  <form method="post" action="{{ url_for('notification_read', notification_id=n.id) }}" class="inline">
+    <button class="btn btn-small btn-light">Mark as read</button>
+  </form>
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><p>You have no notifications yet. They appear when your flight is delayed or cancelled,
+  and when you book, pay or cancel a booking.</p></div>
+{% endfor %}
+
+{% endblock %}

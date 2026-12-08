@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Flights{% endblock %}
+{% block content %}
+
+<h2 class="page-title">Search flights</h2>
+
+<form method="get" class="card filters">
+  <div class="filter-grid">
+    <label>From
+      <select name="origin">
+        <option value="">Any</option>
+        {% for o in options.origins %}<option value="{{ o }}" {{ 'selected' if f.origin == o else '' }}>{{ o }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>To
+      <select name="destination">
+        <option value="">Any</option>
+        {% for d in options.destinations %}<option value="{{ d }}" {{ 'selected' if f.destination == d else '' }}>{{ d }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Date
+      <input type="date" name="date" value="{{ f.date }}" min="{{ options.min_date }}" max="{{ options.max_date }}">
+    </label>
+    <label>Flight type
+      <select name="kind">
+        <option value="">All</option>
+        <option value="domestic" {{ 'selected' if f.kind == 'domestic' else '' }}>Domestic</option>
+        <option value="international" {{ 'selected' if f.kind == 'international' else '' }}>International</option>
+      </select>
+    </label>
+    <label>Airline
+      <select name="airline">
+        <option value="">Any</option>
+        {% for a in options.airlines %}<option value="{{ a }}" {{ 'selected' if f.airline == a else '' }}>{{ a }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Class
+      <select name="class_name">
+        <option value="">Any</option>
+        {% for c in ['Economy', 'Comfort', 'Business', 'First'] %}<option value="{{ c }}" {{ 'selected' if f.class_name == c else '' }}>{{ c|class_label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Arrival airport
+      <select name="airport">
+        <option value="">Any</option>
+        {% for a in options.airports %}<option value="{{ a }}" {{ 'selected' if f.airport == a else '' }}>{{ a }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Sort by
+      <select name="sort">
+        <option value="departure" {{ 'selected' if f.sort == 'departure' else '' }}>Departure time</option>
+        <option value="price" {{ 'selected' if f.sort == 'price' else '' }}>Price</option>
+        <option value="duration" {{ 'selected' if f.sort == 'duration' else '' }}>Duration</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="direct" value="1" {{ 'checked' if f.direct else '' }}> Direct only</label>
+    <button type="submit" class="btn">Search</button>
+    <a class="btn btn-light" href="{{ url_for('flights') }}">Reset</a>
+  </div>
+</form>
+
+<p class="muted result-info">Flights found: {{ total }}{% if total > flights|length %} (showing the first {{ flights|length }}, use the filters){% endif %}</p>
+
+{% for fl in flights %}
+<div class="card flight">
+  <div class="fl-airline">
+    <img src="{{ logo_url(fl.airline) }}" alt="{{ fl.airline }}">
+    <div><b>{{ fl.airline }}</b><div class="muted">{{ fl.flight_number }}</div></div>
+  </div>
+
+  <div class="fl-route">
+    <div class="fl-point">
+      <div class="time">{{ fl.dep_time }}</div>
+      <div class="muted">{{ fl.origin }} · {{ fl.dep_date_fmt }}</div>
+    </div>
+    <div class="fl-mid">
+      <div class="muted">{{ fl.duration }}</div>
+      <div class="line"></div>
+      <div class="muted">
+        {% if fl.stops == 0 %}Direct{% else %}Not direct · via {{ fl.layover_city }}{% if fl.layover_duration %} ({{ fl.layover_duration }} layover){% endif %}{% endif %}
+      </div>
+    </div>
+    <div class="fl-point">
+      <div class="time">{{ fl.arrival }}{% if fl.arrival_day_offset %}<sup>+{{ fl.arrival_day_offset }}</sup>{% endif %}</div>
+      <div class="muted">{{ fl.destination }}{% if fl.dest_airport %} ({{ fl.dest_airport }}){% endif %}</div>
+    </div>
+  </div>
+
+  <div class="fl-side">
+    <div class="price">{{ 'from ' if not f.class_name else '' }}{{ fl.price|money }}</div>
+    <span class="status status-{{ fl.status }}">
+      {{ fl.status|status_label }}{% if fl.status == 'delayed' %} by {{ fl.delay_minutes }} min{% endif %}
+    </span>
+    <div class="muted">Seats left: {{ fl.free_seats }}</div>
+    {% if fl.status in ['departed', 'cancelled'] %}
+      <span class="btn btn-disabled">Unavailable</span>
+    {% else %}
+      <a class="btn" href="{{ url_for('book_step1', flight_id=fl.id) }}">Book</a>
+    {% endif %}
+  </div>
+
+  <div class="fl-extra">
+    <div class="chips">
+      {% for c in fl.classes if not f.class_name or c.name == f.class_name %}<span class="chip">{{ c.name|class_label }}: {{ c.price|money }}</span>{% endfor %}
+    </div>
+    <div class="muted">Baggage: {{ fl.baggage or '—' }} · Hand luggage: {{ fl.hand_luggage or '—' }}</div>
+  </div>
+</div>
+{% else %}
+<div class="card"><p>No flights found. Try changing the filters.</p></div>
+{% endfor %}
+
+{% endblock %}

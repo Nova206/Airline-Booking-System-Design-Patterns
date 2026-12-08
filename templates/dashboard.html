@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="hero">
+  <h2>Welcome, {{ user['name'] }}!</h2>
+  <p>Your profile, bookings and flight notifications are here.</p>
+</div>
+
+<div class="card">
+  <h3>Profile</h3>
+  <div class="profile">
+    <div class="avatar">{{ user['name'][0]|upper }}</div>
+    <div>
+      <p><b>Name:</b> {{ user['name'] }}</p>
+      <p><b>Email:</b> {{ user['email'] }}</p>
+      <p><b>Registered:</b> {{ user['created_at'][:10] }}</p>
+      <span class="badge">{{ 'Administrator' if user['role'] == 'admin' else 'Passenger' }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>My activity</h3>
+  <div class="stats">
+    <div class="stat">
+      <img src="{{ url_for('static', filename='img/icon-ticket.svg') }}" alt="">
+      <div class="num">{{ stats['bookings'] }}</div>
+      <div class="label">Active bookings</div>
+    </div>
+    <div class="stat">
+      <img src="{{ url_for('static', filename='img/icon-wallet.svg') }}" alt="">
+      <div class="num">{{ '{:,}'.format(stats['spent']).replace(',', ' ') }} ₸</div>
+      <div class="label">Spent</div>
+    </div>
+    <div class="stat">
+      <img src="{{ url_for('static', filename='img/icon-bell.svg') }}" alt="">
+      <div class="num">{{ stats['unread'] }}</div>
+      <div class="label">New notifications</div>
+    </div>
+  </div>
+</div>
+<div class="card">
+    <h3>Latest notifications</h3>
+    {% for n in notes %}
+    <div class="notif-mini n-{{ n.kind }} {{ '' if n.is_read else 'unread' }}">
+      <p>{{ n.text }}</p>
+      <span class="muted">{{ n.time }}</span>
+    </div>
+    {% else %}
+    <p class="muted">No notifications yet.</p>
+    {% endfor %}
+    <p><a href="{{ url_for('notifications') }}">All notifications →</a></p>
+  </div>
+{% endblock %}

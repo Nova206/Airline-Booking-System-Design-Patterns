@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}E-ticket {{ t.ref }}{% endblock %}
+{% block content %}
+
+{% if t.booking_status == 'created' %}
+<div class="alert error">This ticket is not valid yet. Pay the booking in "My tickets".</div>
+{% elif t.booking_status == 'cancelled' %}
+<div class="alert error">This booking is cancelled. The ticket is void.</div>
+{% endif %}
+
+<div class="pass {{ 'void' if t.booking_status == 'cancelled' else '' }}">
+  <div class="pass-main">
+    <div class="pass-head">
+      <div class="fl-airline">
+        <img src="{{ logo_url(fl.airline) }}" alt="{{ fl.airline }}">
+        <div><b>{{ fl.airline }}</b><div class="muted">Flight {{ fl.flight_number }}</div></div>
+      </div>
+      <div class="pass-title">E-TICKET</div>
+    </div>
+
+    <div class="pass-route">
+      <div>
+        <div class="muted">From</div>
+        <div class="pass-city">{{ fl.origin }}</div>
+        <div class="pass-time">{{ fl.dep_time }}</div>
+      </div>
+      <div class="pass-arrow">✈</div>
+      <div>
+        <div class="muted">To</div>
+        <div class="pass-city">{{ fl.destination }}{% if fl.dest_airport %} ({{ fl.dest_airport }}){% endif %}</div>
+        <div class="pass-time">{{ fl.arrival }}{% if fl.arrival_day_offset %}<sup>+{{ fl.arrival_day_offset }}</sup>{% endif %}</div>
+      </div>
+    </div>
+
+    <div class="pass-grid">
+      <div><span class="muted">Passenger</span><b>{{ t.full_name }}</b></div>
+      <div><span class="muted">Date</span><b>{{ fl.dep_date_fmt }}</b></div>
+      <div><span class="muted">Class</span><b>{{ t.class_name|class_label }}</b></div>
+      <div><span class="muted">Seat</span><b>{{ t.seat }}</b></div>
+      <div><span class="muted">Baggage</span><b>{{ fl.baggage or '—' }}</b></div>
+      <div><span class="muted">Hand luggage</span><b>{{ fl.hand_luggage or '—' }}</b></div>
+      <div><span class="muted">Booking</span><b>{{ t.booking_ref }}</b></div>
+      <div><span class="muted">Flight status</span>
+        <b>{{ fl.status|status_label }}{% if fl.status == 'delayed' %} (+{{ fl.delay_minutes }} min){% endif %}</b></div>
+    </div>
+
+    <table class="table receipt">
+      {% for label, amount in calc.lines %}
+      <tr><td>{{ label }}</td><td class="num">{{ amount|money }}</td></tr>
+      {% endfor %}
+      <tr class="sub"><td>Subtotal</td><td class="num">{{ calc.subtotal|money }}</td></tr>
+      {% if calc.percent %}
+      <tr class="disc"><td>{{ calc.strategy }}: -{{ calc.percent }}%</td><td class="num">-{{ calc.discount|money }}</td></tr>
+      {% endif %}
+      <tr class="total"><td>Total paid</td><td class="num">{{ t.final_price|money }}</td></tr>
+    </table>
+  </div>
+
+  <div class="pass-stub">
+    <div class="muted">Ticket</div>
+    <b>{{ t.ref }}</b>
+    <div class="barcode"></div>
+    <div class="muted">Seat</div>
+    <div class="stub-seat">{{ t.seat }}</div>
+  </div>
+</div>
+
+<div class="actions">
+  <a class="btn btn-light" href="{{ url_for('my_tickets') }}">Back to my tickets</a>
+  <span class="muted">Tip: press Cmd+P to print or save as PDF.</span>
+</div>
+
+{% endblock %}

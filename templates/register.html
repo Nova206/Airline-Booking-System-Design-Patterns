@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="auth-box">
+  <img class="auth-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="logo">
+  <h1>Smart Airport</h1>
+  <h2>Create a passenger account</h2>
+  <form method="post">
+    <input type="text" name="name" placeholder="Name" required>
+    <input type="email" name="email" placeholder="Email" required>
+    <input type="password" name="password" placeholder="Password (min. 4 characters)" required minlength="4">
+    <button type="submit" class="btn">Create account</button>
+  </form>
+  <p class="muted">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

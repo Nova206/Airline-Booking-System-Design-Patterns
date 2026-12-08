@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}My tickets{% endblock %}
+{% block content %}
+
+<h2 class="page-title">My tickets</h2>
+
+{% for b in bookings %}
+<div class="card booking">
+  <div class="booking-head">
+    <div class="fl-airline">
+      <img src="{{ logo_url(b.flight.airline) }}" alt="{{ b.flight.airline }}">
+      <div>
+        <b>{{ b.flight.flight_number }} · {{ b.flight.airline }}</b>
+        <div class="muted">Booking {{ b.ref }} · created {{ b.created }}</div>
+      </div>
+    </div>
+    <span class="status status-{{ b.status }}">{{ b.status|booking_status_label }}</span>
+  </div>
+
+  <p class="booking-route">
+    <b>{{ b.flight.origin }} → {{ b.flight.destination }}{% if b.flight.dest_airport %} ({{ b.flight.dest_airport }}){% endif %}</b>
+    · {{ b.flight.dep_date_fmt }}, {{ b.flight.dep_time }} · {{ b.class_name|class_label }}
+  </p>
+  <p>
+    Flight status:
+    <span class="status status-{{ b.flight.status }}">
+      {{ b.flight.status|status_label }}{% if b.flight.status == 'delayed' %} by {{ b.flight.delay_minutes }} min{% endif %}
+    </span>
+  </p>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Passenger</th><th>Seat</th><th>Services</th><th>Discount</th><th>Price</th><th></th></tr></thead>
+      <tbody>
+      {% for t in b.tickets %}
+        <tr>
+          <td>{{ t.full_name }}</td>
+          <td>{{ t.seat }}</td>
+          <td>{{ t.services_text }}</td>
+          <td>{{ t.discount_percent }}%</td>
+          <td>{{ t.final_price|money }}</td>
+          <td><a class="btn btn-small btn-light" href="{{ url_for('view_ticket', ticket_id=t.id) }}">E-ticket</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="booking-foot">
+    <div>
+      <div class="muted">Total{% if b.total_discount %} (you saved {{ b.total_discount|money }}){% endif %}</div>
+      <div class="grand-total small">{{ b.total_price|money }}</div>
+    </div>
+    <div class="actions">
+      {% if b.can_pay %}
+      <form method="post" action="{{ url_for('pay_booking', booking_id=b.id) }}" class="inline">
+        <button class="btn">Pay now (demo)</button>
+      </form>
+      {% endif %}
+      {% if b.can_cancel %}
+      <form method="post" action="{{ url_for('cancel_booking', booking_id=b.id) }}" class="inline">
+        <button class="btn btn-light">Cancel booking</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <p>You have no bookings yet. <a href="{{ url_for('flights') }}">Find a flight</a></p>
+</div>
+{% endfor %}
+
+{% endblock %}

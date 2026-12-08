@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Booking: step 3{% endblock %}
+{% block content %}
+
+<h2 class="page-title">Services and price</h2>
+<div class="steps">
+  <span class="step done">1. Class and passengers</span>
+  <span class="step done">2. Passenger details</span>
+  <span class="step current">3. Services and price</span>
+</div>
+
+<div class="card flight-summary">
+  <img class="mini-logo" src="{{ logo_url(fl.airline) }}" alt="">
+  <div>
+    <b>{{ fl.flight_number }} · {{ fl.origin }} → {{ fl.destination }}</b>
+    <div class="muted">{{ fl.dep_date_fmt }}, {{ fl.dep_time }} · Class: {{ draft.class_name|class_label }}</div>
+  </div>
+</div>
+
+<form method="post">
+  {% for item in receipt['items'] %}
+  {% set i = loop.index0 %}
+  <div class="card passenger">
+    <h3>{{ item.passenger.name }} <span class="muted">· seat {{ item.passenger.seat }} · age {{ item.calc.age }}</span></h3>
+
+    <div class="services">
+      {% for s in item.catalog %}
+      <label class="service">
+        <input type="checkbox" name="svc_{{ i }}" value="{{ s.key }}"
+               {{ 'checked disabled' if s.included else ('checked' if s.key in item.selected else '') }}>
+        {{ s.title }}
+        <span class="muted">{{ 'Included in your class' if s.included else '+ ' ~ (s.price|money) }}</span>
+      </label>
+      {% endfor %}
+    </div>
+
+    <table class="table receipt">
+      {% for label, amount in item.calc.lines %}
+      <tr><td>{{ label }}</td><td class="num">{{ amount|money }}</td></tr>
+      {% endfor %}
+      <tr class="sub"><td>Subtotal</td><td class="num">{{ item.calc.subtotal|money }}</td></tr>
+      {% if item.calc.percent %}
+      <tr class="disc"><td>{{ item.calc.strategy }}: -{{ item.calc.percent }}%</td>
+          <td class="num">-{{ item.calc.discount|money }}</td></tr>
+      {% endif %}
+      <tr class="total"><td>Passenger total</td><td class="num">{{ item.calc.total|money }}</td></tr>
+    </table>
+  </div>
+  {% endfor %}
+
+  <div class="card grand">
+    <div>
+      <div class="muted">Total for {{ draft.count }} passenger(s){% if receipt.discount %}, you save {{ receipt.discount|money }}{% endif %}</div>
+      <div class="grand-total">{{ receipt.total|money }}</div>
+    </div>
+    <div class="actions">
+        <button type="submit" name="action" value="update" class="btn btn-light">Update price</button>
+        <button type="submit" name="action" value="confirm" class="btn">Confirm booking</button>
+    </div>
+  </div>
+</form>
+
+<a class="btn btn-light" href="{{ url_for('book_step2', flight_id=fl.id) }}">Back to passenger details</a>
+
+{% endblock %}

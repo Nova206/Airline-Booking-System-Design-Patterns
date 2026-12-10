@@ -1,8 +1,7 @@
 # Test results
 
-Command: `python -m unittest tests.test_scenarios -v -b`
-Date: ____        Result: ____ tests, ____ passed, ____ failed
-
+Command: python -m unittest tests.test_scenarios -v -b
+Date: 10.12.2026        Result: 24 tests, 24 passed, 0 failed
 ## Automatic scenarios
 
 | # | Scenario | Checks | Patterns | Result |

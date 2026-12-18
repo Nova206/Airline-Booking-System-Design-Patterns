@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passenger Rules & Agreement</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px 18px;
+            font-family: Arial, sans-serif;
+            background: #f5eee4;
+            color: #3e2b22;
+        }
+
+        .page {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+            color: #684b38;
+        }
+
+        .header p {
+            color: #806b5c;
+        }
+
+        .rules-card {
+            background: #fffdf7;
+            border: 1px solid #e5d5c3;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 8px 25px rgba(62, 43, 34, 0.07);
+        }
+
+        .rule {
+            padding: 17px 0;
+            border-bottom: 1px solid #eee3d7;
+        }
+
+        .rule:last-child {
+            border-bottom: none;
+        }
+
+        .rule h2 {
+            color: #684b38;
+            font-size: 18px;
+            margin: 0 0 9px;
+        }
+
+        .rule p {
+            color: #625247;
+            line-height: 1.7;
+            margin: 6px 0;
+        }
+
+        .notice {
+            margin-top: 22px;
+            padding: 16px;
+            background: #f5eee4;
+            border-left: 4px solid #bd9166;
+            border-radius: 8px;
+            line-height: 1.6;
+            color: #5d4939;
+        }
+
+        .agreement {
+            margin-top: 24px;
+            padding: 20px;
+            background: #fffdf7;
+            border: 1px solid #d9c5af;
+            border-radius: 14px;
+        }
+
+        .agreement label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            line-height: 1.6;
+            cursor: pointer;
+        }
+
+        .agreement input {
+            margin-top: 4px;
+            width: 18px;
+            height: 18px;
+            accent-color: #684b38;
+            flex-shrink: 0;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .back {
+            background: #eee3d7;
+            color: #684b38;
+        }
+
+        .confirm {
+            background: #684b38;
+            color: white;
+        }
+
+        .confirm:disabled {
+            background: #b9aa9c;
+            cursor: not-allowed;
+        }
+
+        .small {
+            font-size: 13px;
+            color: #89786b;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .rules-card {
+                padding: 18px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .actions .btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page">
+
+    <div class="header">
+        <h1>Passenger Rules & Agreement</h1>
+        <p>Please read the following travel conditions before completing your booking.</p>
+    </div>
+
+    <div class="rules-card">
+
+        <section class="rule">
+            <h2>1. Travel Documents</h2>
+            <p>
+                Passengers must provide accurate personal information and
+                ensure that the name on the ticket matches their travel document.
+            </p>
+            <p>
+                For international journeys, passengers are responsible for
+                obtaining valid passports, visas, transit permits and any
+                other documents required by the countries on their itinerary.
+            </p>
+        </section>
+
+        <section class="rule">
+            <h2>2. Check-in and Boarding</h2>
+            <p>
+                Passengers must complete check-in and arrive at the boarding
+                gate within the deadlines specified by the operating airline
+                and airport.
+            </p>
+            <p>
+                Missing the check-in or boarding deadline may result in
+                denied boarding.
+            </p>
+        </section>
+
+        <section class="rule">
+            <h2>3. Baggage Regulations</h2>
+            <p>
+                Checked and cabin baggage allowances depend on the airline,
+                route, travel class and purchased fare.
+            </p>
+            <p>
+                Passengers must follow baggage weight, size and quantity limits.
+                Additional charges may apply to excess baggage.
+            </p>
+            <p>
+                Dangerous or restricted items must not be carried unless
+                expressly permitted under applicable aviation regulations.
+            </p>
+        </section>
+
+        <section class="rule">
+            <h2>4. Safety and On-board Conduct</h2>
+            <p>
+                Passengers must follow all instructions given by airline
+                personnel, cabin crew and airport security staff.
+            </p>
+            <p>
+                Passengers must comply with safety instructions, use seat
+                belts when required and avoid actions that may endanger
+                the aircraft or other people.
+            </p>
+        </section>
+
+        <section class="rule">
+            <h2>5. Children and Special Assistance</h2>
+            <p>
+                Travel arrangements for children and minors are subject
+                to the applicable airline rules and the laws of the
+                countries involved.
+            </p>
+            <p>
+                Passengers who require special assistance should inform
+                the airline in advance so that appropriate arrangements
+                can be made.
+            </p>
+        </section>
+
+        <section class="rule">
+            <h2>6. Flight Changes and Cancellations</h2>
+            <p>
+                Flight schedules may change due to operational, weather,
+                safety or other circumstances.
+            </p>
+            <p>
+                Passengers should provide correct contact details and
+                monitor messages from the airline regarding their flight.
+            </p>
+            <p>
+                Ticket changes, cancellations and refunds are subject
+                to the purchased fare conditions and applicable law.
+            </p>
+        </section>
+
+        <section class="rule">
+            <h2>7. Additional Services and Travel Insurance</h2>
+            <p>
+                Optional services, including baggage, meals, priority
+                boarding and travel insurance, are subject to the prices
+                and conditions displayed during booking.
+            </p>
+            <p>
+                Travel insurance is optional. Its coverage, exclusions
+                and claims procedure are determined by the applicable
+                insurance policy.
+            </p>
+        </section>
+
+        <section class="rule">
+            <h2>8. Restricted and Dangerous Items</h2>
+            <p>
+                Passengers must comply with aviation security restrictions
+                concerning dangerous goods and prohibited items.
+            </p>
+            <p>
+                Certain batteries, electronic devices, liquids and other
+                items may be subject to special carriage requirements.
+            </p>
+        </section>
+
+        <div class="notice">
+            <strong>Important:</strong>
+            These rules are a summary for the educational AirportProject
+            booking system. Actual airline conditions of carriage,
+            applicable laws and airport security requirements take
+            precedence. Passengers should check the current requirements
+            of the operating airline before travelling.
+        </div>
+
+        <p class="small">
+            By accepting these conditions, you confirm that you have read
+            the displayed passenger rules and agree to follow the
+            applicable travel and safety requirements.
+        </p>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('book_terms', flight_id=fl['id']) }}">
+
+        <div class="agreement">
+            <label>
+                <input
+                    type="checkbox"
+                    name="terms_accepted"
+                    value="yes"
+                    required
+                >
+
+                <span>
+                    <strong>
+                        I have read and agree to the Passenger Rules,
+                        Conditions of Carriage, baggage policy and
+                        applicable travel requirements.
+                    </strong>
+                </span>
+            </label>
+        </div>
+
+        <div class="actions">
+            <a class="btn back"
+               href="{{ url_for('book_step3', flight_id=fl['id']) }}">
+                Back to Services
+            </a>
+
+            <button class="btn confirm" type="submit">
+                Accept & Create Booking
+            </button>
+        </div>
+
+    </form>
+
+</div>
+</body>
+</html>

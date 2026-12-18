@@ -47,17 +47,34 @@
     </table>
   </div>
   {% endfor %}
-
-  <div class="card grand">
+  <div class="card grand booking-grand">
     <div>
-      <div class="muted">Total for {{ draft.count }} passenger(s){% if receipt.discount %}, you save {{ receipt.discount|money }}{% endif %}</div>
-      <div class="grand-total">{{ receipt.total|money }}</div>
+        <div class="muted">
+            Total for {{ draft.count }} passenger(s)
+            {% if receipt.discount %}, you save {{ receipt.discount|money }}{% endif %}
+        </div>
+
+        <div class="grand-total">
+            {{ receipt.total|money }}
+        </div>
     </div>
-    <div class="actions">
-        <button type="submit" name="action" value="update" class="btn btn-light">Update price</button>
-        <button type="submit" name="action" value="confirm" class="btn">Confirm booking</button>
+
+    <div class="actions booking-actions">
+        <button type="submit"
+                name="action"
+                value="update"
+                class="btn btn-light btn-update">
+            Update price
+        </button>
+
+        <button type="submit"
+                name="action"
+                value="continue"
+                class="btn btn-continue">
+            Continue to Passenger Rules →
+        </button>
     </div>
-  </div>
+</div>
 </form>
 
 <a class="btn btn-light" href="{{ url_for('book_step2', flight_id=fl.id) }}">Back to passenger details</a>

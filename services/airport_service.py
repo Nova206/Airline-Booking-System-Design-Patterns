@@ -1,6 +1,7 @@
 import os
 import re
 from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from patterns.singleton import Database
 from patterns.factory import get_creator
@@ -14,7 +15,38 @@ CLASS_ORDER = ["Economy", "Comfort", "Business", "First"]
 CLASS_LABELS = {"Economy": "Economy", "Comfort": "Comfort", "Business": "Business", "First": "First"}
 STATUS_LABELS = {"scheduled": "Scheduled", "delayed": "Delayed", "departed": "Departed", "cancelled": "Cancelled"}
 BOOKING_LABELS = {"created": "Awaiting payment", "paid": "Paid", "cancelled": "Cancelled"}
-SEAT_LETTERS = "ABCDEF"
+
+# Seat letters used in the aircraft seat map
+SEAT_LETTERS = ("A", "B", "C", "D", "E", "F")
+
+# Airport local timezone
+AIRPORT_TIMEZONE = ZoneInfo("Asia/Almaty")
+
+def current_almaty_time():
+    """
+    Returns the current date and time in Almaty.
+    """
+    return datetime.now(AIRPORT_TIMEZONE)
+
+
+def departure_is_future(departure):
+    """
+    Checks whether the flight departure is still in the future.
+    """
+    if not departure:
+        return False
+
+    try:
+        departure_time = datetime.fromisoformat(departure)
+    except (TypeError, ValueError):
+        return False
+
+    if departure_time.tzinfo is not None:
+        departure_time = departure_time.astimezone(AIRPORT_TIMEZONE)
+        return departure_time > current_almaty_time()
+
+    # Existing database stores Almaty time without timezone information.
+    return departure_time > current_almaty_time().replace(tzinfo=None)
 
 AIRLINE_LOGOS = {
     "Air Astana": "air-astana", "SCAT": "scat", "FlyArystan": "flyarystan",
@@ -131,42 +163,70 @@ class AirportService:
         conn.close()
         return options
 
+    
     def search_flights(self, origin="", destination="", date="", kind="", airline="",
                        class_name="", direct_only=False, airport="", sort="departure"):
-        sql, params = "SELECT * FROM flights WHERE 1=1", []
+
+        current_time = current_almaty_time().strftime("%Y-%m-%d %H:%M")
+
+        sql = "SELECT * FROM flights WHERE departure > ?"
+        params = [current_time]
+
         if origin:
-            sql += " AND origin = ?"; params.append(origin)
+            sql += " AND origin = ?"
+            params.append(origin)
+
         if destination:
-            sql += " AND destination = ?"; params.append(destination)
+            sql += " AND destination = ?"
+            params.append(destination)
+
         if date:
-            sql += " AND substr(departure,1,10) = ?"; params.append(date)
+            sql += " AND substr(departure, 1, 10) = ?"
+            params.append(date)
+
         if kind == "domestic":
             sql += " AND is_international = 0"
         elif kind == "international":
             sql += " AND is_international = 1"
+
         if airline:
-            sql += " AND airline = ?"; params.append(airline)
+            sql += " AND airline = ?"
+            params.append(airline)
+
         if airport:
-            sql += " AND dest_airport = ?"; params.append(airport)
+            sql += " AND dest_airport = ?"
+            params.append(airport)
+
         if direct_only:
             sql += " AND stops = 0"
 
         conn = self.db.connect()
         rows = conn.execute(sql, params).fetchall()
-        flights = self._build(rows, self._load_classes(conn, [r["id"] for r in rows]), self._load_taken(conn))
+
+        flights = self._build(
+            rows,
+            self._load_classes(conn, [r["id"] for r in rows]),
+            self._load_taken(conn)
+        )
+
         conn.close()
 
         result = []
+
         for f in flights:
             if not f["classes"]:
                 continue
+
             if class_name:
                 match = [c for c in f["classes"] if c["name"] == class_name]
+
                 if not match:
                     continue
+
                 f["price"] = match[0]["price"]
             else:
                 f["price"] = min(c["price"] for c in f["classes"])
+
             result.append(f)
 
         if sort == "price":
@@ -175,7 +235,9 @@ class AirportService:
             result.sort(key=lambda f: (f["duration_min"], f["departure"]))
         else:
             result.sort(key=lambda f: f["departure"])
+
         return result
+
 
     def get_flight(self, flight_id):
         conn = self.db.connect()
@@ -193,13 +255,29 @@ class AirportService:
         conn.close()
         return {r["seat"] for r in rows}
 
-    def free_seats(self, flight, class_name):
-        """Seats of the class zone (given by the Factory ticket) that are not taken yet."""
+   
+    def all_seats(self, flight, class_name):
+        """Returns every seat in the selected class zone."""
         first, last = get_creator(class_name).create_ticket(0).zone
         rows = max(flight["total_seats"] // 6, 1)
         last = rows if last is None else min(last, rows)
         taken = self.get_taken_seats(flight["id"])
-        return [f"{r}{l}" for r in range(first, last + 1) for l in SEAT_LETTERS if f"{r}{l}" not in taken]
+        return [
+        {
+            "number": f"{r}{letter}",
+            "taken": f"{r}{letter}" in taken
+        }
+        for r in range(first, last + 1)
+        for letter in ("D", "E", "F", "A", "B", "C")
+    ]
+
+    def free_seats(self, flight, class_name):
+        """Returns only seats that are not taken."""
+        return [
+        seat["number"]
+        for seat in self.all_seats(flight, class_name)
+        if not seat["taken"]
+    ]
 
     def class_info(self, flight):
         perks, free = {}, {}
@@ -227,29 +305,80 @@ class AirportService:
             "strategy": strategy.name, "percent": strategy.percent,
             "discount": discount, "total": subtotal - discount,
         }
+    
 
     def validate_passengers(self, flight, class_name, raw):
         free = set(self.free_seats(flight, class_name))
         dep = date.fromisoformat(flight["dep_date"])
+        is_intl = bool(flight["is_international"])
+
         seen, cleaned = set(), []
+
+        # 1. Проверяем данные каждого пассажира
         for i, p in enumerate(raw, 1):
             name = p["name"].strip()
+
             if len(name) < 2:
                 return False, f"Passenger {i}: enter the full name", raw
+
             try:
                 birth = date.fromisoformat(p["birth"])
-            except ValueError:
+            except (ValueError, TypeError):
                 return False, f"Passenger {i}: enter a valid date of birth", raw
-            if birth > dep or calculate_age(birth, dep) > 120:
+
+            age = calculate_age(birth, dep)
+
+            if birth > dep or age > 120:
                 return False, f"Passenger {i}: date of birth is not realistic", raw
+
             seat = p["seat"]
+
             if seat not in free:
                 return False, f"Passenger {i}: seat {seat or '-'} is not available", raw
+
             if seat in seen:
                 return False, f"Seat {seat} is chosen twice", raw
+
             seen.add(seat)
-            cleaned.append({"name": name, "birth": p["birth"], "seat": seat})
+
+            cleaned.append({
+                "name": name,
+                "birth": p["birth"],
+                "seat": seat
+            })
+
+        # 2. Проверяем, есть ли взрослый пассажир (18+)
+        adult_present = any(
+            calculate_age(date.fromisoformat(p["birth"]), dep) >= 18
+            for p in cleaned
+        )
+
+        # 3. Возрастное ограничение зависит от типа рейса
+        age_limit = 18 if is_intl else 14
+
+        # 4. Проверяем каждого пассажира младше установленного возраста
+        for i, p in enumerate(cleaned, 1):
+            birth = date.fromisoformat(p["birth"])
+            age = calculate_age(birth, dep)
+
+            if age < age_limit and not adult_present:
+                if is_intl:
+                    message = (
+                        f"Passenger {i}: passengers under 18 must "
+                        "travel with an adult (18+) on the same booking "
+                        "for international flights."
+                    )
+                else:
+                    message = (
+                        f"Passenger {i}: children under 14 must "
+                        "travel with an adult (18+) on the same booking "
+                        "for domestic flights."
+                    )
+
+                return False, message, raw
+
         return True, "", cleaned
+
 
     def build_receipt(self, flight, draft):
         is_intl = bool(flight["is_international"])
@@ -265,9 +394,26 @@ class AirportService:
         return {"items": items, "total": grand_total, "discount": grand_discount}
 
     # ---------- bookings (Builder + State + Observer) ----------
+  
     def create_booking(self, user_id, flight, draft):
         """Builder assembles the booking, then it is saved to the database."""
+
+        # Prevent booking flights that have already departed.
+        if not departure_is_future(flight.get("departure")):
+            return False, "This flight has already departed or its departure time has passed.", None
+        # Revalidate passenger data and age restrictions before checkout.
+        valid, message, cleaned = self.validate_passengers(
+            flight,
+            draft["class_name"],
+            draft["passengers"]
+        )
+
+        if not valid:
+            return False, message, None
+
+        draft["passengers"] = cleaned
         free = set(self.free_seats(flight, draft["class_name"]))
+
         for p in draft["passengers"]:
             if p["seat"] not in free:
                 return False, f"Seat {p['seat']} was just taken. Please choose another seat.", None
@@ -312,10 +458,18 @@ class AirportService:
             conn.close()
             return False, str(e)
 
-        fl = conn.execute("SELECT * FROM flights WHERE id = ?", (b["flight_id"],)).fetchone()
+        fl = conn.execute(
+            "SELECT * FROM flights WHERE id = ?",
+            (b["flight_id"],)
+        ).fetchone()
+
         if fl["status"] in ("departed", "cancelled"):
             conn.close()
             return False, "The flight has already departed or was cancelled"
+
+        if action == "pay" and not departure_is_future(fl["departure"]):
+            conn.close()
+            return False, "Payment is unavailable because the flight departure time has passed."
 
         conn.execute("UPDATE bookings SET status = ? WHERE id = ?", (new_status, booking_id))
         conn.commit()
@@ -376,21 +530,48 @@ class AirportService:
 
     def get_ticket(self, ticket_id, user_id):
         conn = self.db.connect()
+
         row = conn.execute(
-            """SELECT t.*, b.status AS booking_status, b.class_name, b.flight_id
-               FROM tickets t JOIN bookings b ON b.id = t.booking_id
-               WHERE t.id = ? AND b.user_id = ?""", (ticket_id, user_id)).fetchone()
+            """
+            SELECT t.*, b.status AS booking_status, b.class_name, b.flight_id
+            FROM tickets t
+            JOIN bookings b ON b.id = t.booking_id
+            WHERE t.id = ? AND b.user_id = ?
+            """,
+            (ticket_id, user_id)
+        ).fetchone()
+
         conn.close()
+
         if not row:
             return None
+
         t = dict(row)
         fl = self.get_flight(t["flight_id"])
-        keys = [k for k in (t["services"] or "").split(",") if k]
-        calc = self.calculate_price(fl, t["class_name"], date.fromisoformat(t["birth_date"]), keys)
+
         t["ref"] = f"TK{t['id']:06d}"
         t["booking_ref"] = f"BK{t['booking_id']:05d}"
-        return {"t": t, "fl": fl, "calc": calc}
 
+        # Используем сохранённые при оформлении суммы.
+        saved_subtotal = t["base_price"]
+        saved_total = t["final_price"]
+        saved_discount = saved_subtotal - saved_total
+
+        calc = {
+            "lines": [
+                ("Ticket and selected services", saved_subtotal)
+            ],
+            "subtotal": saved_subtotal,
+            "percent": t["discount_percent"],
+            "strategy": "Discount",
+            "discount": saved_discount
+        }
+
+        return {
+            "t": t,
+            "fl": fl,
+            "calc": calc
+        }
     # ---------- admin ----------
     def list_admin_flights(self, date=""):
         sql, params = "SELECT * FROM flights", []

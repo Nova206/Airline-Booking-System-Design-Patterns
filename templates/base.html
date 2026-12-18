@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ session.get('theme', 'default') }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,12 +20,107 @@
     <a class="{{ 'active' if request.endpoint == 'flights' or (request.endpoint or '').startswith('book_') else '' }}" href="{{ url_for('flights') }}">Flights</a>
     <a class="{{ 'active' if request.endpoint in ['my_tickets', 'view_ticket'] else '' }}" href="{{ url_for('my_tickets') }}">My tickets</a>
     <a class="{{ 'active' if request.endpoint == 'notifications' else '' }}" href="{{ url_for('notifications') }}">Notifications{% if unread_count %} <span class="badge-count">{{ unread_count }}</span>{% endif %}</a>
-    {% if session.get('role') == 'admin' %}
-      <a class="{{ 'active' if request.endpoint == 'admin_flights' else '' }}" href="{{ url_for('admin_flights') }}">Admin: flights</a>
-      <a class="{{ 'active' if request.endpoint == 'admin_add_flight' else '' }}" href="{{ url_for('admin_add_flight') }}">New flight</a>
+   
+{% if session.get('role') == 'admin' %}
+    <a class="{{ 'active' if request.endpoint == 'admin_flights' else '' }}" href="{{ url_for('admin_flights') }}">Admin: flights</a>
+
+    <a class="{{ 'active' if request.endpoint == 'admin_add_flight' else '' }}" href="{{ url_for('admin_add_flight') }}">New flight</a>
+
+    <a class="{{ 'active' if request.endpoint == 'admin_service_prices' else '' }}" href="{{ url_for('admin_service_prices') }}">Service prices</a>
+{% endif %}
+<form method="post" action="{{ url_for('toggle_theme') }}" class="theme-switch-form">
+  <button type="submit" class="btn btn-theme">
+    {% if session.get('theme') == 'christmas' %}
+      ☕ Vanilla Coffee
+    {% else %}
+      🎄 Christmas Theme
     {% endif %}
+  </button>
+</form>
     <a class="btn btn-light" href="{{ url_for('logout') }}">Log out ({{ session['user_name'] }})</a>
   </nav>
+
+
+
+  <div class="christmas-header-art" aria-hidden="true">
+    <svg viewBox="0 0 1440 180" preserveAspectRatio="none"
+         xmlns="http://www.w3.org/2000/svg">
+  
+      <defs>
+        <linearGradient id="pine" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#39764A"/>
+          <stop offset="100%" stop-color="#103D2B"/>
+        </linearGradient>
+        <radialGradient id="gold">
+          <stop offset="0%" stop-color="#FFF3B5"/>
+          <stop offset="100%" stop-color="#B78B35"/>
+        </radialGradient>
+      </defs>
+  
+      <!-- Main garland -->
+      <path d="M0 15 Q360 125 720 35 T1440 20"
+            fill="none" stroke="#9B7134" stroke-width="5"/>
+  
+      <!-- Fir branches -->
+      <g fill="none" stroke="url(#pine)" stroke-width="5"
+         stroke-linecap="round">
+        <path d="M0 20 l25 35 m-25 -20 l-25 15 m35 -5 l20 -15"/>
+        <path d="M120 48 l25 38 m-15 -22 l-28 12 m38 -8 l20 -17"/>
+        <path d="M240 70 l25 38 m-15 -22 l-28 12 m38 -8 l20 -17"/>
+        <path d="M360 75 l25 38 m-15 -22 l-28 12 m38 -8 l20 -17"/>
+        <path d="M480 65 l25 38 m-15 -22 l-28 12 m38 -8 l20 -17"/>
+        <path d="M600 42 l25 38 m-15 -22 l-28 12 m38 -8 l20 -17"/>
+        <path d="M720 35 l25 38 m-15 -22 l-28 12 m38 -8 l20 -17"/>
+        <path d="M840 40 l25 38 m-15 -22 l-28 12 m38 -8 l20 -17"/>
+        <path d="M960 43 l25 38 m-15 -22 l-28 12 m38 -8 l20 -17"/>
+        <path d="M1080 32 l25 38 m-15 -22 l-28 12 m38 -8 l20 -17"/>
+        <path d="M1200 23 l25 38 m-15 -22 l-28 12 m38 -8 l20 -17"/>
+        <path d="M1320 18 l25 38 m-15 -22 l-28 12 m38 -8 l20 -17"/>
+      </g>
+  
+      <!-- Golden fairy lights -->
+      <g fill="#FFE8A0">
+        <circle cx="90" cy="43" r="5"/>
+        <circle cx="210" cy="72" r="4"/>
+        <circle cx="340" cy="84" r="5"/>
+        <circle cx="480" cy="73" r="4"/>
+        <circle cx="620" cy="43" r="5"/>
+        <circle cx="760" cy="38" r="4"/>
+        <circle cx="900" cy="48" r="5"/>
+        <circle cx="1040" cy="39" r="4"/>
+        <circle cx="1180" cy="27" r="5"/>
+        <circle cx="1350" cy="18" r="4"/>
+      </g>
+  
+      <!-- Hanging baubles -->
+      <g stroke="#D8B96D" stroke-width="2">
+        <path d="M180 55 V105 M720 38 V100 M1250 35 V105"
+              fill="none"/>
+        <circle cx="180" cy="119" r="15" fill="#A72D38"/>
+        <circle cx="720" cy="114" r="18" fill="url(#gold)"/>
+        <circle cx="1250" cy="119" r="15" fill="#A72D38"/>
+      </g>
+  
+      <!-- Stars -->
+      <g fill="#F9DF91">
+        <path d="M430 35 L436 49 L450 55 L436 61 L430 75 L424 61 L410 55 L424 49Z"/>
+        <path d="M1020 70 L1025 82 L1037 87 L1025 92 L1020 104 L1015 92 L1003 87 L1015 82Z"/>
+        <path d="M1390 75 L1394 84 L1403 88 L1394 92 L1390 101 L1386 92 L1377 88 L1386 84Z"/>
+      </g>
+  
+      <!-- Holly berries -->
+      <g fill="#B72D37">
+        <circle cx="300" cy="92" r="5"/>
+        <circle cx="312" cy="97" r="5"/>
+        <circle cx="306" cy="84" r="5"/>
+        <circle cx="1120" cy="50" r="5"/>
+        <circle cx="1132" cy="55" r="5"/>
+        <circle cx="1126" cy="43" r="5"/>
+      </g>
+    </svg>
+  </div>
+  
+  
 </header>
 {% endif %}
 
@@ -38,6 +133,18 @@
 
   {% block content %}{% endblock %}
 </main>
+
+<div class="christmas-snowdrift" aria-hidden="true">
+  <svg viewBox="0 0 1440 160" preserveAspectRatio="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 90 Q180 15 360 85 T720 75 T1080 80 T1440 40 V160 H0Z"
+          fill="#E5EDE1"/>
+    <path d="M0 120 Q220 55 450 115 T900 100 T1440 90 V160 H0Z"
+          fill="#F7F7EF"/>
+    <path d="M0 120 Q220 55 450 115 T900 100 T1440 90"
+          fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  </svg>
+</div>
 
 </body>
 </html>

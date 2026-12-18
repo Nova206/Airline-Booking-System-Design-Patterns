@@ -105,10 +105,30 @@ class Database:
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (user_id) REFERENCES users(id)
         );
+         CREATE TABLE IF NOT EXISTS service_prices (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            service_key TEXT NOT NULL UNIQUE,
+            price_dom INTEGER NOT NULL DEFAULT 0,
+            price_intl INTEGER NOT NULL DEFAULT 0,
+            is_active INTEGER NOT NULL DEFAULT 1
+        );                  
          """)
         try:        # Stage 5: notification type (delay, cancel, payment ...)
             conn.execute("ALTER TABLE notifications ADD COLUMN kind TEXT NOT NULL DEFAULT 'info'")
         except sqlite3.OperationalError:
             pass    # the column already exists
         conn.commit()
+        conn.executemany(
+            """
+            INSERT OR IGNORE INTO service_prices
+            (service_key, price_dom, price_intl)
+            VALUES (?, ?, ?)
+            """,
+              [
+                  ("baggage", 7000, 15000),
+                  ("meal", 3500, 3500),
+                  ("priority", 2500, 2500),
+                  ("insurance", 2000, 3000),
+                  ]
+        )
         conn.close()

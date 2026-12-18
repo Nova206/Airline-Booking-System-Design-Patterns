@@ -48,13 +48,15 @@ class AirportFacade:
     # ---------- booking ----------
     def booking_options(self, flight):
         return self._airport.class_info(flight)
-
+    def all_seats(self, flight, class_name):
+        return self._airport.all_seats(flight, class_name)
+    
     def free_seats(self, flight, class_name):
         return self._airport.free_seats(flight, class_name)
 
     def validate_passengers(self, flight, class_name, raw):
-        return self._airport.validate_passengers(flight, class_name, raw)
-
+        return self._airport.validate_passengers(
+            flight, class_name, raw)
     def calculate_price(self, flight, class_name, birth_date, service_keys):
         return self._airport.calculate_price(flight, class_name, birth_date, service_keys)
 

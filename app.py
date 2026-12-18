@@ -2,8 +2,8 @@ from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, session, flash # type: ignore
 
 from patterns.facade import AirportFacade
-from services.airport_service import money, status_label, class_label, booking_status_label
-
+from services.airport_service import money, status_label, class_label, booking_status_label, departure_is_future
+from patterns.singleton import Database
 app = Flask(__name__)
 app.secret_key = "airport-secret-key-change-me"
 
@@ -87,6 +87,17 @@ def logout():
     flash("You have logged out", "success")
     return redirect(url_for("login"))
 
+@app.route("/toggle-theme", methods=["POST"])
+@login_required
+def toggle_theme():
+    current_theme = session.get("theme", "default")
+
+    if current_theme == "christmas":
+        session["theme"] = "default"
+    else:
+        session["theme"] = "christmas"
+
+    return redirect(request.referrer or url_for("dashboard"))
 
 @app.route("/dashboard")
 @login_required
@@ -123,12 +134,18 @@ def flights():
 # ---------------- Booking ----------------
 def get_bookable_flight(flight_id):
     fl = facade.get_flight(flight_id)
+
     if not fl:
         flash("Flight not found", "error")
         return None
-    if fl["status"] in ("departed", "cancelled"):
-        flash("This flight is not available for booking", "error")
+
+    if fl["status"] in ("departed", "cancelled") or not departure_is_future(fl["departure"]):
+        flash(
+            "This flight has already departed or its departure time has passed. Booking is unavailable.",
+            "error"
+        )
         return None
+
     return fl
 
 
@@ -188,8 +205,14 @@ def book_step2(flight_id):
         flash(message, "error")
         passengers = cleaned
 
-    return render_template("booking_step2.html", fl=fl, draft=draft, passengers=passengers,
-                           seats=facade.free_seats(fl, draft["class_name"]))
+    return render_template(
+         "booking_step2.html",
+        fl=fl,
+        draft=draft,
+        passengers=passengers,
+        seats=facade.free_seats(fl, draft["class_name"]),
+        all_seats=facade.all_seats(fl, draft["class_name"])
+)
 
 
 @app.route("/book/<int:flight_id>/services", methods=["GET", "POST"])
@@ -197,28 +220,89 @@ def book_step2(flight_id):
 def book_step3(flight_id):
     fl = get_bookable_flight(flight_id)
     draft = get_draft(flight_id)
+
     if not fl:
         return redirect(url_for("flights"))
+
     if not draft:
         return redirect(url_for("book_step1", flight_id=flight_id))
+
     if not draft["passengers"]:
         return redirect(url_for("book_step2", flight_id=flight_id))
 
     if request.method == "POST":
-        draft["services"] = {str(i): request.form.getlist(f"svc_{i}") for i in range(draft["count"])}
+        draft["services"] = {
+            str(i): request.form.getlist(f"svc_{i}")
+            for i in range(draft["count"])
+        }
+
         session["draft"] = draft
 
-        if request.form.get("action") == "confirm":
-            ok, message, booking_id = facade.checkout(session["user_id"], fl, draft)
-            if ok:
-                session.pop("draft", None)
-                flash(message, "success")
-                return redirect(url_for("my_tickets"))
-            flash(message, "error")
-            return redirect(url_for("book_step2", flight_id=flight_id))
+        # Continue to the mandatory passenger rules page
+        if request.form.get("action") == "continue":
+            return redirect(url_for("book_terms", flight_id=flight_id))
 
     receipt = facade.build_receipt(fl, draft)
-    return render_template("booking_step3.html", fl=fl, draft=draft, receipt=receipt)
+
+    return render_template(
+        "booking_step3.html",
+        fl=fl,
+        draft=draft,
+        receipt=receipt
+    )
+
+
+@app.route("/book/<int:flight_id>/terms", methods=["GET", "POST"])
+@login_required
+def book_terms(flight_id):
+    fl = get_bookable_flight(flight_id)
+    draft = get_draft(flight_id)
+
+    if not fl:
+        return redirect(url_for("flights"))
+
+    if not draft:
+        return redirect(url_for("book_step1", flight_id=flight_id))
+
+    if not draft["passengers"]:
+        return redirect(url_for("book_step2", flight_id=flight_id))
+
+    if request.method == "POST":
+
+        # Server-side mandatory agreement validation
+        if request.form.get("terms_accepted") != "yes":
+            flash(
+                "You must accept the Passenger Rules before continuing.",
+                "error"
+            )
+            return render_template(
+                "terms.html",
+                fl=fl,
+                draft=draft
+            )
+
+        # Create booking only after agreement is accepted
+        ok, message, booking_id = facade.checkout(
+            session["user_id"],
+            fl,
+            draft
+        )
+
+        if ok:
+            session.pop("draft", None)
+            flash(message, "success")
+            return redirect(url_for("my_tickets"))
+
+        flash(message, "error")
+        return redirect(
+            url_for("book_step2", flight_id=flight_id)
+        )
+
+    return render_template(
+        "terms.html",
+        fl=fl,
+        draft=draft
+    )
 
 
 # ---------------- My tickets ----------------
@@ -308,6 +392,60 @@ def admin_add_flight():
             return redirect(url_for("admin_flights", date=request.form.get("date", "")))
     return render_template("admin_add_flight.html", options=options)
 
+@app.route("/admin/service-prices", methods=["GET", "POST"])
+@admin_required
+def admin_service_prices():
+    db = Database()
 
+    if request.method == "POST":
+        conn = db.connect()
+
+        try:
+            services = conn.execute(
+                "SELECT service_key FROM service_prices"
+            ).fetchall()
+
+            for service in services:
+                key = service["service_key"]
+
+                price_dom = int(request.form.get(f"{key}_dom", -1))
+                price_intl = int(request.form.get(f"{key}_intl", -1))
+
+                if price_dom < 0 or price_intl < 0:
+                    raise ValueError("Prices cannot be negative.")
+
+                conn.execute(
+                    """
+                    UPDATE service_prices
+                    SET price_dom = ?, price_intl = ?
+                    WHERE service_key = ?
+                    """,
+                    (price_dom, price_intl, key)
+                )
+
+            conn.commit()
+            flash("Service prices updated successfully.", "success")
+
+        except (ValueError, TypeError):
+            conn.rollback()
+            flash("Please enter valid non-negative prices.", "error")
+
+        finally:
+            conn.close()
+
+        return redirect(url_for("admin_service_prices"))
+
+    conn = db.connect()
+
+    services = conn.execute(
+        "SELECT * FROM service_prices ORDER BY id"
+    ).fetchall()
+
+    conn.close()
+
+    return render_template(
+        "admin_service_prices.html",
+        services=services
+    )
 if __name__ == "__main__":
     app.run(debug=True)

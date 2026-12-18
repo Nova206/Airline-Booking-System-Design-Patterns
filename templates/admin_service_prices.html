@@ -1,0 +1,80 @@
+
+{% extends "base.html" %}
+{% block title %}Admin: service prices{% endblock %}
+{% block content %}
+
+<h2 class="page-title">Service price management</h2>
+
+<p class="muted">
+  Manage additional service prices for domestic and international flights.
+  All changes are saved in the database.
+</p>
+
+<form method="post" class="card">
+
+  {% for service in services %}
+  <div class="service-price-item">
+
+    <h3>
+      {% if service.service_key == 'baggage' %}
+        Checked baggage 23 kg
+      {% elif service.service_key == 'meal' %}
+        In-flight meal
+      {% elif service.service_key == 'priority' %}
+        Priority boarding
+      {% else %}
+        {{ service.service_key|title }}
+      {% endif %}
+    </h3>
+
+    <div class="form-grid">
+
+      <label>
+        Domestic flight price (₸)
+        <input
+          type="number"
+          name="{{ service.service_key }}_dom"
+          value="{{ service.price_dom }}"
+          min="0"
+          step="1"
+          required
+        >
+      </label>
+
+      <label>
+        International flight price (₸)
+        <input
+          type="number"
+          name="{{ service.service_key }}_intl"
+          value="{{ service.price_intl }}"
+          min="0"
+          step="1"
+          required
+        >
+      </label>
+
+    </div>
+
+    <p class="muted">
+      {% if service.is_active %}
+        Status: Active
+      {% else %}
+        Status: Inactive
+      {% endif %}
+    </p>
+
+  </div>
+
+  {% endfor %}
+
+  <button type="submit" class="btn">
+    Save all prices
+  </button>
+
+  <a href="{{ url_for('admin_flights') }}" class="btn btn-light">
+    Back to flights
+  </a>
+
+</form>
+
+{% endblock %}

@@ -1,10 +1,16 @@
+
 """
 PATTERN: DECORATOR (Structural)
-A basic ticket is wrapped by service decorators (baggage, meal, priority boarding).
-Each decorator adds its own cost and description line.
-If the service is already included in the ticket class, it costs 0.
+
+A basic ticket is wrapped by service decorators.
+Each decorator adds its own cost and description.
+Service prices are loaded from the SQLite database.
+Included services have zero additional cost.
 """
+
 from abc import ABC, abstractmethod
+
+from patterns.singleton import Database
 
 
 class TicketComponent(ABC):
@@ -15,6 +21,7 @@ class TicketComponent(ABC):
     @abstractmethod
     def lines(self):
         """List of (description, amount) for the receipt."""
+        ...
 
 
 class BasicTicket(TicketComponent):
@@ -34,59 +41,106 @@ class BasicTicket(TicketComponent):
 class ServiceDecorator(TicketComponent):
     key = ""
     title = ""
-    price_dom = 0
-    price_intl = 0
 
     def __init__(self, component):
         self._component = component
         self.ticket = component.ticket
         self.is_international = component.is_international
 
+    def get_service_price(self):
+        """Load the service price from SQLite."""
+        conn = Database().connect()
+
+        row = conn.execute(
+            """
+            SELECT price_dom, price_intl, is_active
+            FROM service_prices
+            WHERE service_key = ?
+            """,
+            (self.key,)
+        ).fetchone()
+
+        conn.close()
+
+        if row is None or not row["is_active"]:
+            return 0
+
+        if self.is_international:
+            return row["price_intl"]
+
+        return row["price_dom"]
+
     def own_cost(self):
         if self.key in self.ticket.included:
             return 0
-        return self.price_intl if self.is_international else self.price_dom
+
+        return self.get_service_price()
 
     def cost(self):
         return self._component.cost() + self.own_cost()
 
     def lines(self):
-        label = self.title + (" (included)" if self.key in self.ticket.included else "")
-        return self._component.lines() + [(label, self.own_cost())]
+        included = self.key in self.ticket.included
+        label = self.title + (" (included)" if included else "")
+
+        return self._component.lines() + [
+            (label, self.own_cost())
+        ]
 
 
 class ExtraBaggage(ServiceDecorator):
-    key, title = "baggage", "Checked baggage 23 kg"
-    price_dom, price_intl = 7000, 15000
+    key = "baggage"
+    title = "Checked baggage 23 kg"
 
 
 class Meal(ServiceDecorator):
-    key, title = "meal", "In-flight meal"
-    price_dom, price_intl = 3500, 3500
+    key = "meal"
+    title = "In-flight meal"
 
 
 class PriorityBoarding(ServiceDecorator):
-    key, title = "priority", "Priority boarding"
-    price_dom, price_intl = 2500, 2500
+    key = "priority"
+    title = "Priority boarding"
 
+class TravelInsurance(ServiceDecorator):
+    key = "insurance"
+    title = "Travel insurance"
 
-SERVICE_CLASSES = {"baggage": ExtraBaggage, "meal": Meal, "priority": PriorityBoarding}
+SERVICE_CLASSES = {
+    "baggage": ExtraBaggage,
+    "meal": Meal,
+    "priority": PriorityBoarding,
+    "insurance": TravelInsurance,
+}
 
 
 def apply_services(component, keys):
     """Wraps the component with the chosen decorators."""
-    for key in dict.fromkeys(keys):          # remove duplicates, keep order
+
+    for key in dict.fromkeys(keys):
         cls = SERVICE_CLASSES.get(key)
+
         if cls:
             component = cls(component)
+
     return component
 
 
 def service_catalog(ticket, is_international):
-    """List of services for the UI with price and 'included' flag."""
-    return [
-        {"key": key, "title": cls.title,
-         "price": cls.price_intl if is_international else cls.price_dom,
-         "included": key in ticket.included}
-        for key, cls in SERVICE_CLASSES.items()
-    ]
+    """Returns available services and their database prices."""
+
+    result = []
+
+    for key, cls in SERVICE_CLASSES.items():
+        decorator = cls(
+            BasicTicket(ticket, is_international)
+        )
+
+        result.append({
+            "key": key,
+            "title": cls.title,
+            "price": decorator.get_service_price(),
+            "included": key in ticket.included,
+        })
+
+    return result

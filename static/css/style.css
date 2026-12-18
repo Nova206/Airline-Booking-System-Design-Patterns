@@ -373,3 +373,1122 @@
     body { background: #fff; }
     .pass, .card { box-shadow: none; }
   }
+
+/* ===== AIRCRAFT SEAT MAP ===== */
+
+.seat-heading {
+  margin-top: 25px;
+  margin-bottom: 15px;
+}
+
+.seat-map {
+  max-width: 470px;
+  margin: 20px auto;
+  padding: 20px;
+  background: #faf5eb;
+  border: 1px solid #e9d8c3;
+  border-radius: 100px 100px 25px 25px;
+}
+
+.plane-front {
+  text-align: center;
+  padding: 15px;
+  color: #684b38;
+  border-bottom: 2px dashed #bd9166;
+}
+
+.plane-front > span {
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.cockpit {
+  font-size: 35px;
+  margin-top: 8px;
+}
+
+.seat-legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 20px 0;
+  font-size: 12px;
+  color: #684b38;
+}
+
+.seat-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-free,
+.legend-selected {
+  width: 13px;
+  height: 13px;
+  display: inline-block;
+  border-radius: 4px;
+  background: #fffdf7;
+  border: 1px solid #bd9166;
+}
+
+.legend-selected {
+  background: #684b38;
+}
+
+.aircraft-cabin {
+  max-width: 340px;
+  margin: auto;
+}
+
+.seat-columns,
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 22px repeat(3, 1fr);
+  gap: 9px;
+  text-align: center;
+}
+
+.seat-columns {
+  margin-bottom: 12px;
+  color: #684b38;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.seat-option {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.seat-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seat-option span {
+  width: 37px;
+  height: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #bd9166;
+  border-radius: 9px 9px 5px 5px;
+  background: #fffdf7;
+  color: #684b38;
+  font-size: 12px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.seat-option:hover span {
+  background: #e9d8c3;
+  transform: translateY(-2px);
+}
+
+.seat-option.selected span,
+.seat-option input:checked + span {
+  background: #684b38;
+  color: white;
+  border-color: #684b38;
+}
+
+.seat-option input:focus-visible + span {
+  outline: 3px solid #bd9166;
+  outline-offset: 3px;
+}
+
+.seat-note {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .seat-map {
+      padding: 12px;
+  }
+
+  .seat-grid,
+  .seat-columns {
+      gap: 5px;
+      grid-template-columns: repeat(3, 1fr) 12px repeat(3, 1fr);
+  }
+
+  .seat-option span {
+      width: 31px;
+      height: 34px;
+  }
+}
+
+/* ===== AIRCRAFT SEAT MAP ===== */
+
+.seat-heading {
+  margin-top: 25px;
+  margin-bottom: 15px;
+}
+
+.seat-map {
+  max-width: 470px;
+  margin: 20px auto;
+  padding: 20px;
+  background: #faf5eb;
+  border: 1px solid #e9d8c3;
+  border-radius: 100px 100px 25px 25px;
+}
+
+.plane-front {
+  text-align: center;
+  padding: 15px;
+  color: #684b38;
+  border-bottom: 2px dashed #bd9166;
+}
+
+.plane-front > span {
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.cockpit {
+  font-size: 35px;
+  margin-top: 8px;
+}
+
+.seat-legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 20px 0;
+  font-size: 12px;
+  color: #684b38;
+}
+
+.seat-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-free,
+.legend-selected {
+  width: 13px;
+  height: 13px;
+  display: inline-block;
+  border-radius: 4px;
+  background: #fffdf7;
+  border: 1px solid #bd9166;
+}
+
+.legend-selected {
+  background: #684b38;
+}
+
+.aircraft-cabin {
+  max-width: 340px;
+  margin: auto;
+}
+
+.seat-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 45px 1fr 1fr 1fr;
+  gap: 9px;
+  margin-bottom: 12px;
+  color: #684b38;
+  font-weight: bold;
+  font-size: 13px;
+  text-align: center;
+}
+
+.seat-side {
+  display: grid;
+  grid-column: span 3;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.seat-aisle {
+  grid-column: 4;
+}
+
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 45px repeat(3, 1fr);
+  gap: 9px;
+  text-align: center;
+  align-items: center;
+}
+
+.seat-option {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.seat-option:nth-child(6n + 1) { grid-column: 1; }
+.seat-option:nth-child(6n + 2) { grid-column: 2; }
+.seat-option:nth-child(6n + 3) { grid-column: 3; }
+.seat-option:nth-child(6n + 4) { grid-column: 5; }
+.seat-option:nth-child(6n + 5) { grid-column: 6; }
+.seat-option:nth-child(6n + 6) { grid-column: 7; }
+
+.seat-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seat-option span {
+  width: 37px;
+  height: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #bd9166;
+  border-radius: 9px 9px 5px 5px;
+  background: #fffdf7;
+  color: #684b38;
+  font-size: 12px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.seat-option:hover span {
+  background: #e9d8c3;
+  transform: translateY(-2px);
+}
+
+.seat-option.selected span,
+.seat-option input:checked + span {
+  background: #684b38;
+  color: white;
+  border-color: #684b38;
+}
+
+.seat-option input:focus-visible + span {
+  outline: 3px solid #bd9166;
+  outline-offset: 3px;
+}
+
+.seat-note {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .seat-map {
+      padding: 12px;
+  }
+
+  .seat-grid,
+  .seat-columns {
+      gap: 5px;
+      grid-template-columns: repeat(3, 1fr) 25px repeat(3, 1fr);
+  }
+
+  .seat-side {
+      gap: 5px;
+  }
+
+  .seat-option span {
+      width: 31px;
+      height: 34px;
+  }
+}
+
+/* OCCUPIED SEATS */
+
+.seat-option.occupied {
+  cursor: not-allowed;
+}
+
+.seat-option.occupied span {
+  background: #d6cec4;
+  color: #8b8177;
+  border-color: #b8aea3;
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+.seat-option.occupied:hover span {
+  background: #d6cec4;
+  transform: none;
+}
+
+.seat-option.selected:not(.occupied) span {
+  background: #684b38;
+  color: white;
+  border-color: #684b38;
+}
+
+/* =================================
+   BOOKING STEP 3 — VANILLA COFFEE
+   ================================= */
+
+   .booking-grand {
+    background: linear-gradient(135deg, #fffdf7, #f3e7d8);
+    border: 1px solid #e4d1bb;
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: 0 8px 24px rgba(104, 75, 56, 0.07);
+}
+
+.booking-grand .grand-total {
+    color: #684b38;
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+.booking-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Update price — light vanilla button */
+.booking-actions .btn-update {
+    background: #fffdf7;
+    color: #684b38;
+    border: 1px solid #bd9166;
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+
+.booking-actions .btn-update:hover {
+    background: #f1e3d2;
+    color: #3e2b22;
+    border-color: #a87950;
+    transform: translateY(-2px);
+}
+
+/* Continue — dark coffee button */
+.booking-actions .btn-continue {
+    background: #684b38;
+    color: #fffdf7;
+    border: 1px solid #684b38;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(104, 75, 56, 0.16);
+    transition: all 0.25s ease;
+}
+
+.booking-actions .btn-continue:hover {
+    background: #8b6245;
+    border-color: #8b6245;
+    color: #fffdf7;
+    transform: translateY(-2px);
+}
+
+/* Passenger cards */
+.card.passenger {
+    border: 1px solid #eadbca;
+    border-radius: 16px;
+}
+
+/* Service selection */
+.services .service {
+    border-radius: 10px;
+    transition: background 0.2s ease;
+}
+
+.services .service:hover {
+    background: #f8f0e6;
+}
+
+.services input[type="checkbox"] {
+    accent-color: #684b38;
+}
+
+/* Price table */
+.table.receipt .total {
+    color: #684b38;
+    font-weight: 700;
+}
+
+.table.receipt .disc {
+    color: #8b694b;
+}
+
+/* Back button */
+a.btn.btn-light {
+    color: #684b38;
+}
+
+
+
+/* =========================================
+   CHRISTMAS THEME — EMERALD & GOLD
+   ========================================= */
+
+   html[data-theme="christmas"] {
+    --vanilla: #F4F5EB;
+    --cream: #FFFDF5;
+    --sand: #E4EBDD;
+    --line: #C9D8C8;
+
+    --latte: #A9C2AC;
+    --caramel: #C7A65A;
+    --mocha: #315B45;
+    --coffee: #153D2B;
+
+    --text: #20382C;
+    --muted: #718477;
+
+    --ok: #2F6847;
+    --ok-bg: #E1EEE3;
+
+    --warn: #8B6A22;
+    --warn-bg: #F7EECF;
+
+    --err: #A84432;
+    --err-bg: #F8E2DA;
+
+    --grad: linear-gradient(
+        135deg,
+        #174C35 0%,
+        #0F3A29 55%,
+        #092A1D 100%
+    );
+}
+
+/* Background */
+html[data-theme="christmas"] body {
+    background-color: var(--vanilla);
+    background-image:
+        radial-gradient(circle at 10% 15%, rgba(199,166,90,.13), transparent 25%),
+        radial-gradient(circle at 90% 10%, rgba(49,91,69,.12), transparent 25%),
+        radial-gradient(rgba(255,255,255,.8) 1px, transparent 1px),
+        radial-gradient(rgba(199,166,90,.25) 1px, transparent 1px);
+    background-size:
+        auto,
+        auto,
+        38px 38px,
+        65px 65px;
+    background-position:
+        center,
+        center,
+        0 0,
+        15px 20px;
+    color: var(--text);
+}
+
+/* Header */
+html[data-theme="christmas"] .topbar {
+    background: linear-gradient(135deg, #174C35, #092A1D);
+    border-bottom: 2px solid #C7A65A;
+}
+
+html[data-theme="christmas"] .topbar a {
+    color: #FFFDF5;
+}
+
+html[data-theme="christmas"] .topbar a.active {
+    color: #E7CA7B;
+}
+
+/* Main cards */
+html[data-theme="christmas"] .card,
+html[data-theme="christmas"] .grand,
+html[data-theme="christmas"] .flight-summary {
+    background: rgba(255,253,245,.96);
+    border-color: #C9D8C8;
+    box-shadow: 0 8px 24px rgba(21,61,43,.08);
+}
+
+/* Headings */
+html[data-theme="christmas"] .page-title,
+html[data-theme="christmas"] h1,
+html[data-theme="christmas"] h2 {
+    color: #174C35;
+}
+
+/* Theme switch */
+.theme-switch-form {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+    gap: 0;
+}
+
+html[data-theme="christmas"] .btn-theme {
+    background: linear-gradient(135deg, #C7A65A, #A98535);
+    color: #153D2B;
+    border: 1px solid #E8D49A;
+    font-weight: 700;
+}
+
+html[data-theme="christmas"] .btn-theme:hover {
+    background: linear-gradient(135deg, #E0C477, #C7A65A);
+    color: #153D2B;
+}
+
+/* Forms */
+html[data-theme="christmas"] input,
+html[data-theme="christmas"] select,
+html[data-theme="christmas"] textarea {
+    border-color: #B7C9B0;
+    background-color: #FFFDF5;
+    color: #20382C;
+}
+
+html[data-theme="christmas"] input:focus,
+html[data-theme="christmas"] select:focus,
+html[data-theme="christmas"] textarea:focus {
+    border-color: #C7A65A;
+    box-shadow: 0 0 0 3px rgba(199,166,90,.17);
+    outline: none;
+}
+
+/* Tables */
+html[data-theme="christmas"] table th {
+    background: #174C35;
+    color: #FFFDF5;
+}
+
+html[data-theme="christmas"] table td {
+    border-color: #D6E0D2;
+}
+
+/* Flight details */
+html[data-theme="christmas"] .flight {
+    border-color: #C9D8C8;
+}
+
+html[data-theme="christmas"] .flight::before {
+    background: #C7A65A;
+}
+
+/* Booking total */
+html[data-theme="christmas"] .booking-grand {
+    background: linear-gradient(135deg, #FFFDF5, #E4EBDD);
+    border: 1px solid #C7A65A;
+    box-shadow: 0 8px 24px rgba(21,61,43,.10);
+}
+
+html[data-theme="christmas"] .booking-grand .grand-total {
+    color: #174C35;
+}
+
+/* Steps */
+html[data-theme="christmas"] .step.done {
+    background: #DDEBDD;
+    color: #174C35;
+}
+
+html[data-theme="christmas"] .step.current {
+    background: #174C35;
+    color: #FFFDF5;
+    border-color: #C7A65A;
+}
+
+/* Seat map */
+html[data-theme="christmas"] .seat-map {
+    background: #F4F5EB;
+    border-color: #B7C9B0;
+}
+
+html[data-theme="christmas"] .plane-front {
+    color: #174C35;
+}
+
+html[data-theme="christmas"] .seat-option span {
+    background: #E4EBDD;
+    border-color: #A9C2AC;
+    color: #174C35;
+}
+
+html[data-theme="christmas"] .seat-option:hover span {
+    background: #D3E4D3;
+    border-color: #C7A65A;
+}
+
+html[data-theme="christmas"] .seat-option.selected span,
+html[data-theme="christmas"] .seat-option input:checked + span {
+    background: #174C35;
+    border-color: #C7A65A;
+    color: #FFFDF5;
+}
+
+html[data-theme="christmas"] .seat-option.occupied span {
+    background: #D8D8D0;
+    color: #777;
+    border-color: #BBB;
+}
+
+/* Footer */
+html[data-theme="christmas"] .footer {
+    background: #153D2B;
+    color: #FFFDF5;
+    border-top: 2px solid #C7A65A;
+}
+
+/* Alerts */
+html[data-theme="christmas"] .alert.success {
+    background: #E1EEE3;
+    color: #245638;
+    border-color: #A9C2AC;
+}
+
+html[data-theme="christmas"] .alert.error {
+    background: #F8E2DA;
+    color: #8E382A;
+    border-color: #DCA99A;
+}
+
+
+/* =========================================
+   CHRISTMAS DECORATIONS
+   ========================================= */
+
+   html[data-theme="christmas"] body::before {
+    content: "🎄";
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    font-size: 85px;
+    opacity: .9;
+    filter: drop-shadow(0 5px 8px rgba(21,61,43,.2));
+    pointer-events: none;
+    z-index: 0;
+}
+
+html[data-theme="christmas"] body::after {
+    content: "🎄";
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    font-size: 100px;
+    opacity: .9;
+    filter: drop-shadow(0 5px 8px rgba(21,61,43,.2));
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Christmas garland */
+html[data-theme="christmas"] .topbar {
+    position: relative;
+    border-bottom: 3px solid #C7A65A;
+    box-shadow: 0 4px 15px rgba(21,61,43,.2);
+}
+
+html[data-theme="christmas"] .topbar::after {
+    content: "✦  ❄  ✦  ❄  ✦  ❄  ✦  ❄  ✦";
+    position: absolute;
+    bottom: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #B89543;
+    font-size: 17px;
+    letter-spacing: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Christmas lights */
+html[data-theme="christmas"] .hero {
+    border: 2px solid #C7A65A;
+    box-shadow: 0 12px 30px rgba(21,61,43,.2);
+}
+
+html[data-theme="christmas"] .hero h1,
+html[data-theme="christmas"] .hero h2 {
+    color: #F8EBC8 !important;
+}
+
+html[data-theme="christmas"] .hero p {
+    color: #FFF5DC !important;
+}
+
+/* Better text contrast in navigation */
+html[data-theme="christmas"] .brand span {
+    color: #F8EBC8 !important;
+}
+
+html[data-theme="christmas"] .topbar .btn-light {
+    background: #F7F4E9;
+    color: #153D2B;
+    border: 1px solid #C7A65A;
+}
+
+/* Golden highlights */
+html[data-theme="christmas"] .page-title {
+    border-bottom: 2px solid #C7A65A;
+    padding-bottom: 10px;
+}
+
+/* =========================================
+   CHRISTMAS WONDERLAND — MAIN EFFECTS
+   ========================================= */
+
+/* 1. FALLING SNOW — pure CSS */
+html[data-theme="christmas"] body::before,
+html[data-theme="christmas"] body::after {
+    content: "";
+    position: fixed;
+    inset: -100% 0 0;
+    width: 100%;
+    height: 200%;
+    display: block;
+    pointer-events: none;
+    z-index: 20;
+    background-repeat: repeat;
+}
+
+html[data-theme="christmas"] body::before {
+    background-image:
+        radial-gradient(3px 3px at 20px 30px, #fff 98%, transparent),
+        radial-gradient(2px 2px at 90px 100px, #fff 98%, transparent),
+        radial-gradient(3px 3px at 150px 70px, #fff 98%, transparent),
+        radial-gradient(2px 2px at 50px 160px, #fff 98%, transparent);
+    background-size: 190px 190px;
+    opacity: .65;
+    animation: christmas-snow-fall 18s linear infinite;
+}
+
+html[data-theme="christmas"] body::after {
+    background-image:
+        radial-gradient(2px 2px at 40px 60px, #E8D59C 98%, transparent),
+        radial-gradient(3px 3px at 130px 140px, #fff 98%, transparent),
+        radial-gradient(2px 2px at 180px 20px, #fff 98%, transparent);
+    background-size: 260px 260px;
+    opacity: .45;
+    animation: christmas-snow-fall 28s linear infinite;
+}
+
+@keyframes christmas-snow-fall {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-35px, 100vh, 0); }
+}
+
+/* 2. GARLAND IN THE HEADER */
+html[data-theme="christmas"] .topbar {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    background:
+        radial-gradient(circle at 80% 20%, rgba(235,197,104,.15), transparent 20%),
+        linear-gradient(120deg, #174C35, #092A1D);
+    border-bottom: 3px solid #C7A65A;
+}
+
+html[data-theme="christmas"] .christmas-header-art {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+html[data-theme="christmas"] .christmas-header-art svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+html[data-theme="christmas"] .topbar > *:not(.christmas-header-art) {
+    position: relative;
+    z-index: 3;
+}
+
+html[data-theme="christmas"] .fairy-lights circle {
+    animation: christmas-light-glow 1.8s ease-in-out infinite alternate;
+}
+
+html[data-theme="christmas"] .fairy-lights circle:nth-child(2n) {
+    animation-delay: .7s;
+}
+
+html[data-theme="christmas"] .fairy-lights circle:nth-child(3n) {
+    animation-delay: 1.2s;
+}
+
+.light-gold {
+    fill: #FFE5A0;
+    filter: drop-shadow(0 0 7px #FFD76A);
+}
+
+.light-red {
+    fill: #F17B73;
+    filter: drop-shadow(0 0 7px #FF5C54);
+}
+
+.light-green {
+    fill: #A8E0A5;
+    filter: drop-shadow(0 0 7px #A8E0A5);
+}
+
+@keyframes christmas-light-glow {
+    from { opacity: .45; }
+    to {
+        opacity: 1;
+        filter: drop-shadow(0 0 10px #FFE5A0);
+    }
+}
+
+/* 3. INTERACTIVE CHRISTMAS ORNAMENTS */
+html[data-theme="christmas"] .christmas-ornament {
+    pointer-events: visiblePainted;
+    cursor: pointer;
+    transform-box: fill-box;
+    transform-origin: top center;
+    transition: filter .3s ease;
+}
+
+html[data-theme="christmas"] .christmas-ornament:hover {
+    animation: ornament-swing 1.1s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 9px #FFE5A0);
+}
+
+@keyframes ornament-swing {
+    from { transform: rotate(-13deg); }
+    to   { transform: rotate(13deg); }
+}
+
+html[data-theme="christmas"] .christmas-stars {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: christmas-star-shine 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes christmas-star-shine {
+    from { opacity: .45; }
+    to {
+        opacity: 1;
+        filter: drop-shadow(0 0 8px #FFE5A0);
+    }
+}
+
+/* 4. WINTER CARDS */
+html[data-theme="christmas"] .card {
+    position: relative;
+    border: 1px solid #D5C18B;
+    border-radius: 19px;
+    box-shadow:
+        0 8px 25px rgba(21,61,43,.07),
+        inset 0 0 0 1px rgba(255,255,255,.65);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+html[data-theme="christmas"] .card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 13px 30px rgba(21,61,43,.13),
+        0 0 0 1px rgba(199,166,90,.3);
+}
+
+/* Holly-inspired title decoration */
+html[data-theme="christmas"] .page-title::after {
+    content: "  ✦  ❄  ✦";
+    color: #C7A65A;
+    font-size: .7em;
+    letter-spacing: 5px;
+}
+
+
+
+/* 6. SNOWDRIFT SVG AT THE BOTTOM */
+html[data-theme="christmas"] .christmas-snowdrift {
+    position: relative;
+    width: 100%;
+    height: 110px;
+    margin-top: 20px;
+    overflow: hidden;
+    pointer-events: none;
+    line-height: 0;
+}
+
+html[data-theme="christmas"] .christmas-snowdrift svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* 7. FAIR-ISLE WINTER KNIT BORDER */
+html[data-theme="christmas"] .christmas-snowdrift::before {
+    content: "❄  ◆  ❄  ◇  ❄  ◆  ❄  ◇  ❄  ◆  ❄";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 17px;
+    overflow: hidden;
+    text-align: center;
+    line-height: 17px;
+    letter-spacing: 9px;
+    font-size: 12px;
+    color: #C7A65A;
+    background: #174C35;
+    z-index: 2;
+}
+
+/* 8. RESPECT REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="christmas"] body::before,
+    html[data-theme="christmas"] body::after,
+    html[data-theme="christmas"] .fairy-lights circle,
+    html[data-theme="christmas"] .christmas-stars,
+    html[data-theme="christmas"] .christmas-ornament {
+        animation: none !important;
+    }
+
+    html[data-theme="christmas"] .card,
+    html[data-theme="christmas"] .btn {
+        transition: none !important;
+    }
+}
+/* Christmas decorations are hidden in Vanilla Coffee */
+.christmas-header-art,
+.christmas-snowdrift {
+    display: none;
+}
+
+html[data-theme="christmas"] .christmas-header-art,
+html[data-theme="christmas"] .christmas-snowdrift {
+    display: block;
+}
+/* =========================================
+   CHRISTMAS WONDERLAND — BUTTON COLLECTION
+   ========================================= */
+
+/* Main action buttons — emerald velvet */
+html[data-theme="christmas"] .btn:not(.btn-light):not(.btn-disabled) {
+  background:
+      radial-gradient(circle at 18% 12%, rgba(255,255,255,.18), transparent 38%),
+      linear-gradient(135deg, #287653 0%, #145239 55%, #0B3827 100%) !important;
+
+  color: #FFF9E9 !important;
+  border: 1px solid #D9BD72 !important;
+  border-radius: 12px;
+
+  box-shadow:
+      0 4px 12px rgba(10,48,32,.22),
+      inset 0 1px 1px rgba(255,255,255,.18);
+
+  font-weight: 700;
+  letter-spacing: .2px;
+  transition: all .2s ease;
+}
+
+/* Secondary buttons — snowy vanilla and gold */
+html[data-theme="christmas"] .btn-light {
+  background: linear-gradient(145deg, #FFFDF5, #EDE4D0) !important;
+  color: #174C35 !important;
+  border: 1px solid #C7A65A !important;
+  border-radius: 12px;
+
+  box-shadow:
+      0 3px 9px rgba(21,61,43,.10),
+      inset 0 1px 2px #FFFFFF;
+
+  font-weight: 600;
+}
+
+/* Theme switch — golden ornament */
+html[data-theme="christmas"] .btn-theme {
+  background: linear-gradient(135deg, #F4D98F, #C49A43 65%, #A77A2C) !important;
+  color: #173C2B !important;
+  border: 1px solid #F8E9B9 !important;
+}
+
+/* Update price — vanilla with gold */
+html[data-theme="christmas"] .btn-update {
+  background: linear-gradient(145deg, #FFFDF5, #EDE4D0) !important;
+  color: #174C35 !important;
+  border: 1px solid #C7A65A !important;
+}
+
+/* Continue — emerald */
+html[data-theme="christmas"] .btn-continue {
+  background: linear-gradient(135deg, #287653, #0B3827) !important;
+  color: #FFF9E9 !important;
+  border: 1px solid #D9BD72 !important;
+}
+
+/* Disabled buttons */
+html[data-theme="christmas"] .btn-disabled {
+  background: #E8E8DD !important;
+  color: #92968A !important;
+  border: 1px solid #D0D2C5 !important;
+  cursor: not-allowed;
+  box-shadow: none !important;
+}
+
+/* Hover effects */
+html[data-theme="christmas"] .btn:not(.btn-disabled):hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow:
+      0 7px 16px rgba(21,61,43,.2),
+      0 0 10px rgba(226,192,112,.28);
+}
+
+/* Focus */
+html[data-theme="christmas"] .btn:focus-visible {
+  outline: 3px solid #E6C978;
+  outline-offset: 3px;
+}
+
+/* CHRISTMAS WONDERLAND — RICH DECORATIONS */
+
+html[data-theme="christmas"] .christmas-header-art {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 115px;
+  overflow: visible;
+  z-index: 5;
+  pointer-events: none;
+}
+
+html[data-theme="christmas"] .christmas-header-art svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,.18));
+}
+
+
+/* Festive card borders */
+html[data-theme="christmas"] .card,
+html[data-theme="christmas"] .grand,
+html[data-theme="christmas"] .flight-summary {
+  border: 1px solid #C7A65A;
+  box-shadow:
+      0 7px 22px rgba(12,48,32,.10),
+      inset 0 0 0 2px rgba(199,166,90,.08);
+}
+
+/* Golden Christmas separators */
+html[data-theme="christmas"] .page-title {
+  position: relative;
+  padding-bottom: 18px;
+}
+
+html[data-theme="christmas"] .page-title::after {
+  content: "✦ ❄ ✦ ❄ ✦ ❄ ✦";
+  display: block;
+  color: #C7A65A;
+  font-size: 15px;
+  letter-spacing: 8px;
+  margin-top: 10px;
+}
+
+/* Snowdrift */
+html[data-theme="christmas"] .christmas-snowdrift {
+  display: block;
+  height: 130px;
+  margin-top: 35px;
+}

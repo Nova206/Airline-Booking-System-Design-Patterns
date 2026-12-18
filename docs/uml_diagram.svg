@@ -17,7 +17,7 @@
   <marker id="dia" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,6 L7,0 L14,6 L7,12 Z" fill="#4B2E20"/></marker>
 </defs>
 
-<text class="hd" x="30" y="32">Smart Airport: UML class diagram (8 design patterns)</text>
+<text class="hd" x="30" y="32">Airline Booking System: UML class diagram (8 design patterns)</text>
 
 <!-- ================= BAND 1: CREATIONAL ================= -->
 <rect class="band" x="15" y="50" width="1780" height="335" rx="12"/>
@@ -195,7 +195,7 @@
 
 <g><rect class="b" x="1460" y="1300" width="260" height="56"/><rect class="h" x="1460" y="1300" width="260" height="26"/>
 <text class="ti" x="1590" y="1318">Flask app.py (routes)</text>
-<text class="tx" x="1468" y="1344">uses only AirportFacade</text></g>
+<text class="tx" x="1468" y="1344">uses AirportFacade for main operations</text></g>
 
 <path class="ln" d="M150,1270 L150,1216" marker-end="url(#tri)"/>
 <path class="ln" d="M330,1188 L270,1188" marker-start="url(#dia)"/>
@@ -212,5 +212,5 @@
 <path class="ln" d="M1460,1244 L1500,1244" marker-end="url(#arr)"/><text class="lb" x="1512" y="1248">association</text>
 
 <text class="lb" x="30" y="1560">Database (Singleton) is used by AirportService, AuthService and NotificationObserver.</text>
-<text class="lb" x="30" y="1580">AirportService uses Factory, Decorator, Strategy, Builder, State and Observer; app.py talks only to AirportFacade.</text>
+<text class="lb" x="30" y="1580">AirportService uses Factory, Decorator, Strategy, Builder, State and Observer; app.py uses AirportFacade for main operations and imports helper functions.</text>
 </svg>

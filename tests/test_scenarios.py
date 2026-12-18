@@ -8,7 +8,8 @@ import shutil
 import sys
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -35,12 +36,23 @@ from patterns.state import BookingContext, FlightContext, InvalidTransition
 from patterns.observer import EventPublisher, Observer, Event
 
 FACADE = None
-TEST_DAY = "2026-12-10"
+TEST_DAY = None          # is calculated in setUpModule (a few days from today)
+
+
+def born(years, extra_days=0):
+    """Date of birth: the passenger is exactly `years` old on TEST_DAY (extra_days > 0 -> one day younger)."""
+    d = date.fromisoformat(TEST_DAY)
+    return d.replace(year=d.year - years) + timedelta(days=extra_days)
 
 
 def setUpModule():
-    global FACADE
+    global FACADE, TEST_DAY
     FACADE = AirportFacade(os.path.join(ROOT, "static"))
+    # the search shows only future flights, so the test day must always be in the future
+    today = datetime.now(ZoneInfo("Asia/Almaty")).date()
+    options = FACADE.filter_options()
+    day = max(today + timedelta(days=3), date.fromisoformat(options["min_date"]))
+    TEST_DAY = min(day, date.fromisoformat(options["max_date"])).isoformat()
 
 
 def tearDownModule():
@@ -112,10 +124,11 @@ class Scenario1_Accounts(BaseCase):
 
 # =============== Scenario 2: search and filters ===============
 class Scenario2_Search(BaseCase):
-    def test_real_price_from_aviasales_data(self):
-        r = self.f.search_flights(origin="Almaty", destination="Beijing", date="2026-12-09",
-                                  airline="China Southern", class_name="Economy")
-        self.assertIn(138023, [x["price"] for x in r])      # the real Aviasales flight is still there
+    def test_search_returns_only_future_flights(self):
+        now = datetime.now(ZoneInfo("Asia/Almaty")).strftime("%Y-%m-%d %H:%M")
+        r = self.f.search_flights(origin="Almaty", destination="Beijing")
+        self.assertTrue(r)
+        self.assertTrue(all(x["departure"] > now for x in r))
 
     def test_tokyo_has_no_direct_flights(self):
         self.assertEqual(self.f.search_flights(destination="Tokyo", direct_only=True), [])
@@ -141,22 +154,22 @@ class Scenario3_Pricing(BaseCase):
         base = self.price(fl, "Economy")
         adult = self.f.calculate_price(fl, "Economy", date(1995, 3, 10), [])
         self.assertEqual((adult["percent"], adult["total"]), (0, base))
-        child = self.f.calculate_price(fl, "Economy", date(2012, 5, 1), [])
+        child = self.f.calculate_price(fl, "Economy", born(14), [])
         self.assertEqual(child["percent"], 40)
         self.assertEqual(child["total"], base - round(base * 40 / 100))
 
     def test_international_child_discount_and_age_borders(self):
         fl = self.intl_flight()
         base = self.price(fl, "Economy")
-        c8 = self.f.calculate_price(fl, "Economy", date(2018, 5, 1), [])
+        c8 = self.f.calculate_price(fl, "Economy", born(8), [])
         self.assertEqual(c8["percent"], 20)
         self.assertEqual(c8["total"], base - round(base * 20 / 100))
-        self.assertEqual(self.f.calculate_price(fl, "Economy", date(2012, 5, 1), [])["percent"], 0)
-        self.assertEqual(self.f.calculate_price(fl, "Economy", date(2014, 12, 10), [])["percent"], 0)   # exactly 12
-        self.assertEqual(self.f.calculate_price(fl, "Economy", date(2014, 12, 11), [])["percent"], 20)  # 11 years
+        self.assertEqual(self.f.calculate_price(fl, "Economy", born(14), [])["percent"], 0)
+        self.assertEqual(self.f.calculate_price(fl, "Economy", born(12), [])["percent"], 0)   # exactly 12
+        self.assertEqual(self.f.calculate_price(fl, "Economy", born(12, 1), [])["percent"], 20)  # 11 years
         dom = self.domestic_flight()
-        self.assertEqual(self.f.calculate_price(dom, "Economy", date(2009, 12, 11), [])["percent"], 40)  # 17 years
-        self.assertEqual(self.f.calculate_price(dom, "Economy", date(2008, 12, 10), [])["percent"], 0)   # exactly 18
+        self.assertEqual(self.f.calculate_price(dom, "Economy", born(18, 1), [])["percent"], 40)  # 17 years
+        self.assertEqual(self.f.calculate_price(dom, "Economy", born(18), [])["percent"], 0)   # exactly 18
 
     def test_services_prices(self):
         dom = self.domestic_flight()
@@ -170,7 +183,7 @@ class Scenario3_Pricing(BaseCase):
     def test_discount_is_taken_from_total_with_services(self):
         dom = self.domestic_flight()
         base = self.price(dom, "Economy")
-        c = self.f.calculate_price(dom, "Economy", date(2012, 5, 1), ["baggage"])
+        c = self.f.calculate_price(dom, "Economy", born(14), ["baggage"])
         self.assertEqual(c["subtotal"], base + 7000)
         self.assertEqual(c["discount"], round((base + 7000) * 40 / 100))
 
@@ -185,7 +198,7 @@ class Scenario4_Booking(BaseCase):
     def test_family_booking_pay_cancel(self):
         uid = self.make_user("Family Dad")
         fl = self.domestic_flight()
-        d = self.draft(fl, "Economy", [("Dad Dadov", "1985-04-02"), ("Kid Dadov", "2014-06-15")],
+        d = self.draft(fl, "Economy", [("Dad Dadov", "1985-04-02"), ("Kid Dadov", born(10).isoformat())],
                        services={"0": ["baggage"]})
         ok, msg, bid = self.f.checkout(uid, fl, d)
         self.assertTrue(ok, msg)
@@ -194,7 +207,7 @@ class Scenario4_Booking(BaseCase):
         self.assertEqual(b["status"], "created")
         self.assertEqual(len(b["tickets"]), 2)
         expected = (self.f.calculate_price(fl, "Economy", date(1985, 4, 2), ["baggage"])["total"]
-                    + self.f.calculate_price(fl, "Economy", date(2014, 6, 15), [])["total"])
+                    + self.f.calculate_price(fl, "Economy", born(10), [])["total"])
         self.assertEqual(b["total_price"], expected)
 
         taken = {p["seat"] for p in d["passengers"]}
@@ -223,7 +236,7 @@ class Scenario4_Booking(BaseCase):
         d2["passengers"][0]["seat"] = d1["passengers"][0]["seat"]
         ok, msg, _ = self.f.checkout(b, fl, d2)
         self.assertFalse(ok)
-        self.assertIn("taken", msg)
+        self.assertIn("not available", msg)
 
     def test_builder_rejects_incomplete_booking(self):
         builder = BookingBuilder(lambda *a: {})
@@ -325,6 +338,66 @@ class Scenario7_Coverage(BaseCase):
                 self.assertGreaterEqual(count("Economy"), 5, f"{a}-{b} Economy")
                 self.assertGreaterEqual(count("Comfort"), 3, f"{a}-{b} Comfort")
                 self.assertGreaterEqual(count("Business"), 4, f"{a}-{b} Business")
+
+
+# =============== Scenario 8: business rules (past flights, terms, service prices, children) ===============
+class Scenario8_Rules(BaseCase):
+    def test_booking_of_a_departed_flight_is_rejected(self):
+        uid = self.make_user("Late Passenger")
+        fl = self.domestic_flight()
+        d = self.draft(fl, "Economy", [("Late Passenger", "1990-01-01")])
+        past = dict(fl, departure="2020-01-01 10:00")                         # departure time has passed
+        ok, msg, _ = self.f.checkout(uid, past, d)
+        self.assertFalse(ok)
+        self.assertIn("already departed", msg)
+        self.assertEqual(self.f.user_bookings(uid), [])                       # nothing was saved
+
+    def test_terms_must_be_accepted_before_checkout(self):
+        import app as web                                                    # Flask app (uses the same test database)
+        uid = self.make_user("Terms Tester")
+        fl = self.domestic_flight()
+        d = self.draft(fl, "Economy", [("Terms Tester", "1990-01-01")])
+        client = web.app.test_client()
+        with client.session_transaction() as sess:
+            sess["user_id"], sess["role"], sess["draft"] = uid, "passenger", d
+        url = f"/book/{fl['id']}/terms"
+
+        client.post(url, data={})                                            # checkbox is not ticked
+        self.assertEqual(self.f.user_bookings(uid), [])                      # no booking was created
+
+        client.post(url, data={"terms_accepted": "yes"})                     # checkbox is ticked
+        self.assertEqual(len(self.f.user_bookings(uid)), 1)
+
+    def test_admin_service_price_is_used_in_calculation(self):
+        dom = self.domestic_flight()
+        base = self.price(dom, "Economy")
+        conn = Database().connect()
+        conn.execute("UPDATE service_prices SET price_dom = 9000 WHERE service_key = 'baggage'")
+        conn.commit()
+        try:
+            c = self.f.calculate_price(dom, "Economy", date(1990, 1, 1), ["baggage"])
+            self.assertEqual(c["subtotal"], base + 9000)
+        finally:                                                             # restore the default price
+            conn.execute("UPDATE service_prices SET price_dom = 7000 WHERE service_key = 'baggage'")
+            conn.commit()
+            conn.close()
+
+    def test_child_cannot_travel_without_an_adult(self):
+        dom, intl = self.domestic_flight(), self.intl_flight()
+        seat = lambda fl: self.f.free_seats(fl, "Economy")[0]
+        # domestic: under 14 alone is forbidden, 16 alone is allowed
+        ok, msg, _ = self.f.validate_passengers(
+            dom, "Economy", [{"name": "Small Kid", "birth": born(10).isoformat(), "seat": seat(dom)}])
+        self.assertFalse(ok)
+        self.assertIn("under 14", msg)
+        ok, _, _ = self.f.validate_passengers(
+            dom, "Economy", [{"name": "Teen Kid", "birth": born(16).isoformat(), "seat": seat(dom)}])
+        self.assertTrue(ok)
+        # international: under 18 alone is forbidden
+        ok, msg, _ = self.f.validate_passengers(
+            intl, "Economy", [{"name": "Teen Kid", "birth": born(16).isoformat(), "seat": seat(intl)}])
+        self.assertFalse(ok)
+        self.assertIn("under 18", msg)
 
 
 # =============== Unit tests of single patterns ===============

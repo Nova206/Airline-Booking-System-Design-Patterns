@@ -131,4 +131,5 @@ class Database:
                   ("insurance", 2000, 3000),
                   ]
         )
+        conn.commit()          # without commit the default service prices are lost
         conn.close()

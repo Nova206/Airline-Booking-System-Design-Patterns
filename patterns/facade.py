@@ -10,11 +10,13 @@ from seed_data import seed_flights
 
 
 class AirportFacade:
-    def __init__(self, static_folder):
-        self._auth = AuthService()
-        self._airport = AirportService(static_folder)
+    def __init__(self, static_folder, auth=None, airport=None, seed=seed_flights):
+        # Dependencies are injected; defaults keep the old behaviour (Dependency Inversion)
+        self._auth = auth or AuthService()
+        self._airport = airport or AirportService(static_folder)
         self._auth.ensure_admin()
-        seed_flights()                      # fills flights only if the table is empty
+        if seed:
+            seed()                          # fills flights only if the table is empty               # fills flights only if the table is empty
 
     # ---------- accounts ----------
     def register(self, name, email, password):

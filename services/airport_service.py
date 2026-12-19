@@ -90,13 +90,15 @@ def parse_duration(text):
 
 
 class AirportService:
-    def __init__(self, static_folder):
+    def __init__(self, static_folder, events=None):
         self.db = Database()
         self.static_folder = static_folder
-        # Observer: the publisher and its subscribers
-        self.events = EventPublisher()
-        self.events.attach(NotificationObserver())
-        self.events.attach(LogObserver())
+        # Observer: the publisher is injected; by default the two standard observers are attached
+        if events is None:
+            events = EventPublisher()
+            events.attach(NotificationObserver())
+            events.attach(LogObserver())
+        self.events = events
 
     # ---------- logos ----------
     def logo_path(self, airline):

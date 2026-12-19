@@ -77,12 +77,18 @@ class FirstClassCreator(TicketCreator):
         return FirstClassTicket(base_price)
 
 
-_CREATORS = {
-    "Economy": EconomyCreator(),
-    "Comfort": ComfortCreator(),
-    "Business": BusinessCreator(),
-    "First": FirstClassCreator(),
-}
+_CREATORS = {}
+
+
+def register_creator(class_name, creator):
+    """New ticket classes are added by registration, existing code is not edited."""
+    _CREATORS[class_name] = creator
+
+
+register_creator("Economy", EconomyCreator())
+register_creator("Comfort", ComfortCreator())
+register_creator("Business", BusinessCreator())
+register_creator("First", FirstClassCreator())
 
 
 def get_creator(class_name) -> TicketCreator:

@@ -106,13 +106,17 @@ class TravelInsurance(ServiceDecorator):
     key = "insurance"
     title = "Travel insurance"
 
-SERVICE_CLASSES = {
-    "baggage": ExtraBaggage,
-    "meal": Meal,
-    "priority": PriorityBoarding,
-    "insurance": TravelInsurance,
-}
+SERVICE_CLASSES = {}
 
+
+def register_service(cls):
+    """Class decorator: a new service registers itself (Open/Closed Principle)."""
+    SERVICE_CLASSES[cls.key] = cls
+    return cls
+
+
+for _cls in (ExtraBaggage, Meal, PriorityBoarding, TravelInsurance):
+    register_service(_cls)
 
 def apply_services(component, keys):
     """Wraps the component with the chosen decorators."""

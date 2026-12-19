@@ -95,9 +95,11 @@ Use these credentials only in a local testing environment. Change the default pa
 Run the automated test suite:
 
 ```bash
-python -m unittest tests.test_scenarios -v -b
+python -m unittest tests.test_scenarios tests.test_refactoring -v -b
 ```
 
-**Latest test results:** 28 tests passed, 0 failed.
+**Latest test results:** 36 tests passed, 0 failed (28 scenario tests and 8 refactoring tests).
 
-The tests cover design patterns, authentication, flight search, pricing, booking operations, notifications, access control, and business rules.
+The scenario tests (`tests/test_scenarios.py`) cover design patterns, authentication, flight search, pricing, booking operations, notifications, access control, and business rules.
+
+The refactoring tests (`tests/test_refactoring.py`) verify the Open/Closed registries for ticket classes and services, dependency injection in `AirportFacade`, and the Liskov Substitution contracts of the `Ticket`, `TicketComponent`, `BookingState`, `FlightState` and `Observer` subclasses.

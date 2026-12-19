@@ -4,7 +4,7 @@
 
 **Author:** Sholpan Mergenbayeva  
 **Group:** SIS-2408CS  
-**University:** International University of Information Technologies (IITU)  
+**University:** International Information Technology University (IITU)  
 **Year:** 2026
 
 ## About

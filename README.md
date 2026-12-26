@@ -7,6 +7,13 @@
 **University:** International Information Technology University (IITU)  
 **Year:** 2026
 
+## Video Demonstration
+
+A video demonstration of the Airline Booking System is available on YouTube.
+
+**Watch the project demonstration:** https://youtu.be/nC5jSjaI-hE?si=7ttTyV1RqD8snQhN
+The video demonstrates the main application features, booking workflow, pricing functionality, and implementation of the design patterns.
+
 ## About
 
 A web-based airline booking system developed using Python, Flask, SQLite, HTML, and CSS. The application does not use JavaScript.

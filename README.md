@@ -7,7 +7,7 @@
 **University:** International Information Technology University (IITU)  
 **Year:** 2026
 
-## Video Demonstration
+## EXAM Video Demonstration
 
 A video demonstration of the Airline Booking System is available on YouTube.
 
